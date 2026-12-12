@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sonar – FL Studio Plugins</title>
+<meta name="claude:search" content="Sonar is a browsable catalogue of FL Studio plugins: synths, effects, samplers and utilities. Search, filter by category, sort and open a plugin for details. Dark grey interface with magenta accents, rounded buttons and fading animations.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141417;--panel:#1d1d22;--panel2:#26262c;--line:#33333b;--text:#ececf1;--mute:#9a9aa6;--mag:#e5199b;--mag2:#ff4fc3;--glow:rgba(229,25,155,.35);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eeeef2;--panel:#fff;--panel2:#e4e4ea;--line:#d3d3dc;--text:#1b1b20;--mute:#62626e;--glow:rgba(229,25,155,.25)}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;
+background-image:radial-gradient(900px 400px at 85% -10%,var(--glow),transparent 70%)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0 8px;animation:fade .8s both}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,var(--bg) 28%,transparent 30%),repeating-radial-gradient(circle,var(--mag) 0 2px,transparent 2px 7px);box-shadow:0 0 18px var(--glow)}
+h1{font:900 28px/1 "Planet Kosmos","Orbitron",system-ui,sans-serif;letter-spacing:.14em;margin:0}
+h1 span{color:var(--mag2)}
+.lib{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 16px;border-radius:999px;font:500 14px Inter,sans-serif}
+.lib b{color:var(--mag2)}
+.hero{padding:34px 0 20px;animation:fade .9s .1s both}
+.hero h2{font-size:clamp(26px,4.5vw,40px);margin:0 0 8px;line-height:1.15;font-weight:600}
+.hero p{margin:0;color:var(--mute);max-width:640px}
+.hero h2 span{color:var(--mag2)}
+.pills{display:flex;gap:10px}
+.cr{display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:.5s cubic-bezier(.22,1,.36,1)}
+.cr:hover{border-color:var(--mag);box-shadow:0 0 0 4px var(--glow)}
+.cr.pop{animation:pop .7s cubic-bezier(.22,1,.36,1)}
+.gem{color:var(--mag2);filter:drop-shadow(0 0 5px var(--glow));animation:gem 4s ease-in-out infinite}
+.price .gem{vertical-align:-2px;animation:none}
+.chk{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 26px;animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards}
+.chk .by{margin:0 0 4px}
+.hold{position:relative;border:1px solid var(--mag);background:var(--panel2);color:var(--text);border-radius:999px;padding:16px 36px;font:600 16px Inter,sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;transition:box-shadow .5s}
+.hold:hover{box-shadow:0 0 0 4px var(--glow)}
+.hf{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.hbar{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--mag),var(--mag2));transition:width .4s cubic-bezier(.22,1,.36,1)}
+.hold.holding .hbar,.hold.done .hbar{width:100%}
+.hold.holding .hbar{transition:width 1s linear}
+.ht{position:relative;transition:color .3s}
+.hold.holding .ht,.hold.done .ht{color:#fff}
+.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:var(--mag2);box-shadow:0 0 10px var(--mag2);pointer-events:none;animation:spark .9s cubic-bezier(.1,.8,.2,1) forwards}
+@keyframes spark{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(0);opacity:0}}
+.ava .gem{width:40px;height:40px;animation:none}
+.sub{grid-column:1/-1;margin:10px 0 -8px;font:600 13px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes gem{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(20deg)}}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0 14px;animation:fade .9s .2s both}
+.search{flex:1 1 240px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:12px 18px;font:inherit;outline:0;transition:.5s cubic-bezier(.22,1,.36,1)}
+.search:focus{border-color:var(--mag);box-shadow:0 0 0 4px var(--glow)}
+.bar{position:relative;z-index:5}
+.dd{position:relative}
+.ddb{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:12px 18px;font:inherit;cursor:pointer;outline:0;transition:.5s cubic-bezier(.22,1,.36,1)}
+.ddb:hover,.dd.open .ddb{border-color:var(--mag);box-shadow:0 0 0 4px var(--glow)}
+.ddb svg{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.dd.open .ddb svg{transform:rotate(180deg)}
+.ddm{position:absolute;top:calc(100% + 10px);right:0;min-width:100%;width:max-content;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 20px 40px -14px rgba(0,0,0,.55);opacity:0;transform:translateY(-8px) scale(.96);transform-origin:top right;pointer-events:none;transition:opacity .35s,transform .5s cubic-bezier(.22,1,.36,1)}
+.dd.open .ddm{opacity:1;transform:none;pointer-events:auto}
+.hl{position:absolute;left:6px;right:6px;top:0;height:0;border-radius:12px;background:linear-gradient(90deg,var(--mag),var(--mag2));box-shadow:0 4px 16px var(--glow);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.22,1,.36,1),height .45s,opacity .35s}
+.opt{position:relative;z-index:1;display:block;width:100%;text-align:center;background:none;border:0;color:var(--text);padding:10px 16px;border-radius:12px;font:inherit;cursor:pointer;white-space:nowrap;transition:color .4s}
+.opt.sel{color:var(--mag2)}
+.opt:hover{color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 20px 24px;margin:-12px -20px -8px;animation:fade .9s .25s both}
+.chip,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 16px;font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap;transition:.6s cubic-bezier(.22,1,.36,1)}
+.chip:hover{border-color:var(--mag)}
+.chip.on{background:var(--mag);border-color:var(--mag);color:#fff;box-shadow:0 4px 18px var(--glow)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
+@media (max-width:620px){.grid{grid-template-columns:1fr}}
+.card{position:relative;background:linear-gradient(120deg,var(--panel) 0%,var(--panel2) 28%,rgba(229,25,155,.26) 52%,var(--panel2) 76%,var(--panel) 100%) 0 50%/320% 320%;border:1px solid var(--line);border-radius:22px;overflow:hidden;cursor:pointer;animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards,drift 14s ease-in-out infinite;transition:transform .9s cubic-bezier(.22,1,.36,1),border-color .9s,box-shadow .9s}
+.card:hover{transform:translateY(-6px);border-color:rgba(229,25,155,.35);box-shadow:0 22px 44px -16px var(--glow)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;z-index:2;pointer-events:none;--ang:0deg;opacity:0;background:conic-gradient(from var(--ang),var(--mag2) 0deg,var(--mag) 50deg,rgba(229,25,155,.25) 140deg,rgba(229,25,155,.25) 300deg,var(--mag2) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:--ang 0s .6s,opacity .6s}
+.card:hover::before{--ang:720deg;opacity:1;transition:--ang 1.4s cubic-bezier(.08,.8,.2,1),opacity .4s}
+.art{height:210px;position:relative}
+.tag{position:absolute;top:12px;left:12px;background:rgba(20,20,23,.6);backdrop-filter:blur(8px);color:#fff;font-size:12px;padding:3px 11px;border-radius:999px}
+.body{padding:24px 26px 26px}
+.body h3{margin:0 0 2px;font:700 24px/1.2 "Planet Kosmos","Orbitron",system-ui,sans-serif;letter-spacing:.06em}
+.by{color:var(--mute);font-size:14px;margin-bottom:12px}
+.body p{margin:0 0 20px;color:var(--mute);font-size:15px;min-height:48px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.rate{color:var(--mag2);font-size:14px}
+.price{font-size:22px;font-weight:600;line-height:1.2}
+.rt{position:absolute;bottom:12px;left:12px;background:rgba(20,20,23,.6);backdrop-filter:blur(8px);color:var(--mag2);font-size:13px;padding:3px 11px;border-radius:999px}
+.btn.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn.pri:hover{background:var(--mag2);box-shadow:0 4px 18px var(--glow)}
+.btn.done{background:var(--panel2);color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:60px 0;display:none}
+[hidden]{display:none!important}
+.nav{display:flex;gap:4px;padding:14px 20px 24px;margin:-14px auto -24px 8px;overflow-x:auto}
+.tab{background:none;border:0;color:var(--mute);padding:9px 16px;border-radius:999px;font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap;transition:.6s cubic-bezier(.22,1,.36,1)}
+.tab:hover{color:var(--text);background:var(--panel)}
+.tab.on{background:var(--mag);color:#fff;box-shadow:0 4px 18px var(--glow)}
+.g3{grid-template-columns:repeat(3,1fr)}
+#team .card{cursor:default}
+#team .art{height:170px}
+#team .body h3{font-size:20px}
+.ava{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 26px "Planet Kosmos","Orbitron",sans-serif;color:#fff;background:rgba(20,20,23,.45);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.35)}
+@media (max-width:900px){.g3{grid-template-columns:repeat(2,1fr)}header{flex-wrap:wrap}.nav{order:3;width:calc(100% + 40px);margin:-8px -20px -24px}}
+@media (max-width:620px){.g3{grid-template-columns:1fr}}
+.ov{position:fixed;inset:0;background:rgba(8,8,10,.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.ov.show{opacity:1;pointer-events:auto}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:26px;width:min(480px,100%);overflow:hidden;transform:translateY(16px) scale(.97);transition:transform .35s cubic-bezier(.2,.7,.2,1);max-height:90vh;overflow-y:auto}
+.ov.show .modal{transform:none}
+.modal .art{height:160px}
+.modal .body{padding:22px}
+.modal h3{font-size:28px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.tags span{background:var(--panel2);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mute)}
+.modal .row{gap:10px;justify-content:flex-end}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes rise{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+@keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.card,.gem{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo"></div><h1>SONAR</h1></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="pills"><button class="lib cr" id="cr" type="button" data-tab="credits"></button><button class="lib cr" type="button" data-tab="library">Library <b id="count">0</b></button></div>
+</header>
+<section class="hero" id="hero">
+  <h2 id="h2"></h2>
+  <p id="hp"></p>
+</section>
+<div id="store"><div class="bar" id="bar">
+  <input class="search" id="q" type="search" placeholder="Search plugins, makers, tags…">
+  <div class="dd" id="dd"><button class="ddb" id="ddb" type="button"><span id="ddl">Top rated</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ddm" id="ddm"><i class="hl"></i><button type="button" class="opt sel" data-v="top">Top rated</button><button type="button" class="opt" data-v="az">Name A–Z</button></div></div>
+</div>
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty">Nothing matches your search.</div></div>
+<div class="grid g3" id="team" hidden></div>
+<div class="grid" id="cpage" hidden></div>
+<div class="grid" id="lpage" hidden></div>
+</div>
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<script>
+const PR=[49,39,59,29,69,35,45,25,19,79,39,29];
+const P=[
+["Nebula Pad","Orbit Labs","Synth","Lush evolving pads built from layered wavetable clouds with slow morphing filters.",["Pads","Wavetable","Ambient"],4.8],
+["Voltage Bass","Lowend Works","Synth","Thick analog-style bass with a tight sub oscillator and growl modulation.",["Bass","Analog","Sub"],4.6],
+["Halo Reverb","Orbit Labs","Effect","Airy plate and hall reverb with a shimmer tail and pre-delay ducking.",["Reverb","Shimmer","Space"],4.9],
+["Crush Bay","Grit Audio","Effect","Multiband distortion and bit-crushing for crunchy drums and gritty leads.",["Distortion","Drums","Lo-fi"],4.4],
+["Glasswave EQ","Clearline","Effect","Transparent linear-phase equaliser with a live spectrum overlay.",["EQ","Mixing","Spectrum"],4.7],
+["Tape Drift","Grit Audio","Effect","Warm tape saturation with wow, flutter and a worn-out delay line.",["Tape","Delay","Vintage"],4.5],
+["Pulse Sampler","Sliceworks","Sampler","Drag-and-drop sampler with auto slicing, pitch mapping and per-slice envelopes.",["Slicing","Samples","Chop"],4.6],
+["Drumcore 808","Lowend Works","Sampler","Punchy modern kit with tunable kicks, snappy claps and glide-ready 808s.",["Drums","808","Trap"],4.8],
+["Arp Garden","Sliceworks","Utility","Pattern-based arpeggiator and chord generator with swing and humanise.",["MIDI","Arp","Chords"],4.3],
+["Limitless","Clearline","Utility","Mastering limiter with true-peak metering and loudness targets.",["Mastering","Limiter","Loudness"],4.7],
+["Vocal Sheen","Orbit Labs","Effect","One-knob vocal polish: de-ess, tone and soft compression in a single strip.",["Vocals","Compressor","De-esser"],4.5],
+["Gate Runner","Grit Audio","Utility","Rhythmic gate and trance-style volume shaper with drawable patterns.",["Gate","Rhythm","Sidechain"],4.2]
+].map((a,i)=>({id:i,name:a[0],by:a[1],cat:a[2],desc:a[3],tags:a[4],rate:a[5],price:PR[i]*50,fmt:"VST3"}));
+let nid=P.length;
+const mk=(r,f,pr)=>r.map((a,i)=>({id:nid++,name:a[0],by:a[1],cat:a[2],desc:a[3],tags:a[4],rate:a[5],price:pr[i]*50,fmt:f}));
+const SEC={
+plugins:{label:"Plugins",items:P,h:"Find your next <span>sound</span>.",p:"A curated catalogue of synths, effects and tools for FL Studio.",ph:"Search plugins, makers, tags…",cats:["All","Synth","Effect","Sampler","Utility"]},
+kits:{label:"Kits",h:"Find your next <span>kit</span>.",p:"Drum, melody, vocal and FX kits ready to drop into FL Studio.",ph:"Search kits, makers, tags…",cats:["All","Drums","Melodic","Vocals","FX"],items:mk([
+["Midnight 808s","Lowend Works","Drums","Sub-heavy 808 hits and rattling hats, tuned and ready to play.",["808","Trap","Hats"],4.8],
+["Velvet Keys","Orbit Labs","Melodic","Soft electric pianos and warm chord loops with room tone.",["Keys","Chords","Loops"],4.6],
+["Dust & Vinyl","Grit Audio","Drums","Dusty breaks and crackling textures for lo-fi boom bap.",["Lo-fi","Breaks","Vinyl"],4.5],
+["Afterglow Vocals","Sliceworks","Vocals","Chopped vocal phrases, ad-libs and breathy textures.",["Vocals","Chops","Ad-libs"],4.7],
+["Riser Lab","Clearline","FX","Risers, impacts and transitions built for big drops.",["Risers","Impacts","Sweeps"],4.4],
+["Neon Loops","Orbit Labs","Melodic","Bright synth loops and arps in key-labelled folders.",["Synth","Arps","Loops"],4.3]],"WAV",[19,24,15,29,17,22])},
+editing:{label:"Editing",h:"Find your next <span>edit</span>.",p:"Mixer templates, mastering chains and presets that speed up your workflow.",ph:"Search editing packs, makers, tags…",cats:["All","Templates","Presets"],items:mk([
+["Mix Bus Starter","Clearline","Templates","A ready-routed mixer template with buses, sends and gain staging.",["Mixer","Routing","Template"],4.7],
+["Master Chain 01","Clearline","Presets","Four mastering chains for loud, clean and wide finishes.",["Mastering","Chains","Loudness"],4.6],
+["Vocal Edit Suite","Orbit Labs","Presets","Tuning, comping and cleanup presets for fast vocal editing.",["Vocals","Tuning","Cleanup"],4.5],
+["Arrange Fast","Sliceworks","Templates","Song-structure templates with markers, colours and automation lanes.",["Arrangement","Markers","Workflow"],4.4],
+["Stem Prep Pack","Lowend Works","Presets","Export presets that label and balance every track for stems.",["Stems","Export","Workflow"],4.2],
+["Glue Rack","Grit Audio","Presets","Bus compression and saturation racks to glue drums and mixes.",["Bus","Compression","Drums"],4.6]],"FL Studio",[29,35,25,19,15,27])},
+tutorials:{label:"Tutorials",h:"Find your next <span>lesson</span>.",p:"Video lessons from beginner beats to mixing and sound design.",ph:"Search tutorials, makers, tags…",cats:["All","Beginner","Sound Design","Mixing","Workflow"],items:mk([
+["FL Studio in a Weekend","NoSleep Collective","Beginner","From blank project to finished beat with step-by-step video lessons.",["Beginner","Beats","Video"],4.9],
+["Wavetable Deep Dive","Orbit Labs","Sound Design","Design evolving pads and basses from scratch.",["Synths","Wavetable","Design"],4.7],
+["Mixing Drums Properly","Clearline","Mixing","Gain, EQ and compression for punchy drum buses.",["Drums","EQ","Compression"],4.8],
+["Fast Arrangement","Sliceworks","Workflow","Turn an eight-bar loop into a full track in an hour.",["Arrangement","Speed","Structure"],4.5],
+["Vocal Mixing Basics","Grit Audio","Mixing","Clean, tune and place vocals in a dense mix.",["Vocals","Reverb","De-essing"],4.6],
+["Sampling and Chopping","Lowend Works","Sound Design","Find, flip and layer samples without losing the vibe.",["Sampling","Chops","Layering"],4.4]],"Video",[39,45,35,29,32,27])}
+};
+const ALL=Object.values(SEC).flatMap(s=>s.items);
+let cat="All",added=new Set(),owned=new Set(),sec="plugins";
+const $=id=>document.getElementById(id);
+const art=(p,inner)=>{const a=(p.id*37)%180,x=20+(p.id*29)%60;
+return `<div class="art" style="background:radial-gradient(circle at ${x}% 30%,rgba(255,79,195,.75),transparent 55%),linear-gradient(${a}deg,#2a2a31,#3b3b45 50%,#a3126f)">${inner||`<span class="tag">${p.cat} · ${p.fmt}</span><span class="rt">★ ${p.rate.toFixed(1)}</span>`}</div>`};
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  let l=SEC[sec].items.filter(p=>(cat==="All"||p.cat===cat)&&(!q||(p.name+p.by+p.desc+p.tags.join(" ")).toLowerCase().includes(q)));
+  l.sort(sortv==="az"?(a,b)=>a.name.localeCompare(b.name):(a,b)=>b.rate-a.rate);
+  $("grid").innerHTML=l.map((p,i)=>`<div class="card" style="animation-delay:${i*50}ms" data-id="${p.id}">${art(p)}<div class="body"><h3>${p.name}</h3><div class="by">by ${p.by}</div><p>${p.desc}</p><div class="row"><div class="price">${GEM} ${p.price.toLocaleString()}</div><button class="btn ${bs(p.id)[0]}" data-add="${p.id}">${bs(p.id)[1]}</button></div></div></div>`).join("");
+  $("empty").style.display=l.length?"none":"block";
+  $("count").textContent=added.size+owned.size;
+}
+function chips(){$("chips").innerHTML=SEC[sec].cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${c}">${c}</button>`).join("")}
+function openM(id){const p=ALL[id];
+  $("modal").innerHTML=`${art(p)}<div class="body"><h3>${p.name}</h3><div class="by">by ${p.by} · <span class="price" style="font-size:16px">${GEM} ${p.price.toLocaleString()}</span></div><p style="min-height:0;font-size:15px">${p.desc}</p><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join("")}</div><div class="row"><button class="btn" id="cl">Close</button><button class="btn ${bs(id)[0]}" data-add="${id}">${bs(id)[1]}</button></div></div>`;
+  $("ov").classList.add("show");
+}
+document.addEventListener("click",e=>{
+  const add=e.target.closest("[data-add]");
+  if(add){const id=+add.dataset.add;if(owned.has(id))return;added.has(id)?added.delete(id):added.add(id);syncAll();if(!$("lpage").hidden)renderLib();return}
+  const rm=e.target.closest("[data-rm]");
+  if(rm){added.delete(+rm.dataset.rm);syncAll();renderLib();return}
+  const by=e.target.closest("[data-buy]");
+  if(by){setCredits(credits+BUN[+by.dataset.buy][0]);by.textContent="Added!";setTimeout(()=>by.textContent="Buy",1400);return}
+  const cl=e.target.closest("[data-claim]");
+  if(cl){if(!cl.classList.contains("done")){setCredits(credits+BON[+cl.dataset.claim][2]);cl.className="btn done";cl.textContent="Claimed"}return}
+  if(e.target.closest("[data-tab]")){location.hash=e.target.closest("[data-tab]").dataset.tab;return}
+  if(e.target.closest("[data-cat]")){cat=e.target.closest("[data-cat]").dataset.cat;chips();render();return}
+  if(e.target.id==="cl"||e.target.id==="ov"){$("ov").classList.remove("show");return}
+  const c=e.target.closest(".card[data-id]");if(c)openM(+c.dataset.id);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("ov").classList.remove("show")});
+$("q").addEventListener("input",render);let sortv="top";
+const dd=$("dd"),hl=dd.querySelector(".hl"),opts=[...dd.querySelectorAll(".opt")];
+const moveHl=o=>{hl.style.transform=`translateY(${o.offsetTop}px)`;hl.style.height=o.offsetHeight+"px"};
+$("ddb").addEventListener("click",e=>{e.stopPropagation();dd.classList.toggle("open");if(dd.classList.contains("open")){hl.style.transition="none";hl.style.opacity=0;moveHl(opts.find(o=>o.dataset.v===sortv));hl.offsetWidth;hl.style.transition=""}});
+opts.forEach(o=>{o.addEventListener("mouseenter",()=>{moveHl(o);hl.style.opacity=1});o.addEventListener("click",()=>{sortv=o.dataset.v;$("ddl").textContent=o.textContent;opts.forEach(x=>x.classList.toggle("sel",x===o));dd.classList.remove("open");render()})});
+$("ddm").addEventListener("mouseleave",()=>{hl.style.opacity=0});
+document.addEventListener("click",()=>dd.classList.remove("open"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")dd.classList.remove("open")});
+const TEAM=[
+["Kai Mercer","Founder & Lead Producer","Started the collective to share the tools we wished we had."],
+["Nova Reyes","Sound Designer","Builds the patches, textures and one-shots behind our kits."],
+["Jules Okafor","Plugin Developer","Writes the DSP and keeps every plugin light on the CPU."],
+["Mira Vance","Mixing & Mastering","Shapes our mixing presets and mastering chains."],
+["Dante Cole","Kit Curator","Hunts down and tests every sample before it ships."],
+["Ines Duarte","Tutorials Lead","Turns late-night sessions into clear video lessons."],
+["Theo Lindqvist","Video Editor","Cuts our tutorials and walkthroughs."],
+["Sasha Bell","Community Manager","Looks after our producers and listens to their feedback."],
+["Rowan Ash","UI Designer","Designs how Sonar looks, moves and feels."]];
+const ABOUT={h:"Meet the <span>NoSleep Collective</span>.",p:"NoSleep Collective is a group of producers, sound designers and developers who make tools for FL Studio late at night and share them here. Sonar is where our plugins, kits, editing packs and tutorials live, all made by people who use them every day."};
+const ini=n=>n.split(" ").map(w=>w[0]).join("");
+$("team").innerHTML=TEAM.map((t,i)=>`<div class="card" style="animation-delay:${i*60}ms">${art({id:100+i},`<div class="ava">${ini(t[0])}</div>`)}<div class="body"><h3>${t[0]}</h3><div class="by">${t[1]}</div><p>${t[2]}</p></div></div>`).join("");
+$("nav").innerHTML=[...Object.entries(SEC).map(([k,s])=>[k,s.label]),["credits","Credits"],["about","About"]].map(([k,l])=>`<button class="tab" data-tab="${k}">${l}</button>`).join("");
+const GEM=`<svg class="gem" width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="currentColor"/></svg>`;
+const LIB={h:"Your <span>library</span>.",p:"Review your cart, then hold the button for one second to buy everything with credits."};
+const CRED={h:"Your <span>credits</span>.",p:"Credits are Sonar's currency. Claim free bonuses or top up with a bundle."};
+const BON=[["Welcome bonus","A one-off thank-you for joining Sonar.",500],["Daily check-in","Stop by and claim your daily credits.",100]];
+const BUN=[[500,"£2.99","A small top-up for a kit or a tutorial."],[1000,"£4.99","Our most popular top-up."],[2500,"£10.99","Enough for a couple of plugins."],[6000,"£24.99","Best value for building a full library."]];
+let credits=0;
+$("cr").innerHTML=GEM+"Credits <b id=\"cc\">0</b>";
+const setCredits=n=>{const from=credits,t0=performance.now();credits=n;$("cr").classList.add("pop");setTimeout(()=>$("cr").classList.remove("pop"),700);const step=t=>{const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);$("cc").textContent=Math.round(from+(n-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+$("cpage").innerHTML=BON.map((b,i)=>`<div class="card" style="animation-delay:${i*60}ms">${art({id:200+i},`<div class="ava">+${b[2]}</div>`)}<div class="body"><h3>${b[0]}</h3><div class="by">Free bonus</div><p>${b[1]}</p><div class="row"><span class="price">${GEM} ${b[2]}</span><button class="btn pri" data-claim="${i}">Claim</button></div></div></div>`).join("")+"<h4 class=\"sub\">Credit bundles</h4>"+BUN.map((b,i)=>`<div class="card" style="animation-delay:${(i+2)*60}ms">${art({id:210+i},`<div class="ava">${GEM}</div>`)}<div class="body"><h3>${b[0].toLocaleString()} Credits</h3><div class="by">Credit bundle</div><p>${b[2]}</p><div class="row"><span class="price">${b[1]}</span><button class="btn pri" data-buy="${i}">Buy</button></div></div></div>`).join("");
+$("cpage").insertAdjacentHTML("afterbegin","<h4 class=\"sub\">Free bonuses</h4>");
+const lack=b=>{const x=b.querySelector(".ht")||b,t=x.textContent;x.textContent="Not enough credits";b.classList.add("shake");$("cr").classList.add("shake");setTimeout(()=>{x.textContent=t;b.classList.remove("shake");$("cr").classList.remove("shake")},1400)};
+const bs=id=>owned.has(id)?["done","Owned"]:added.has(id)?["done","In library"]:["pri","Add to library"];
+const syncAll=()=>{document.querySelectorAll("[data-add]").forEach(b=>{const s=bs(+b.dataset.add);b.className="btn "+s[0];b.textContent=s[1]});$("count").textContent=added.size+owned.size};
+const total=()=>[...added].reduce((s,id)=>s+ALL[id].price,0);
+const pc=(p,btn)=>`<div class="card" data-id="${p.id}">${art(p)}<div class="body"><h3>${p.name}</h3><div class="by">by ${p.by}</div><div class="row"><div class="price">${GEM} ${p.price.toLocaleString()}</div>${btn}</div></div></div>`;
+function renderLib(){
+  const c=[...added].map(i=>ALL[i]),o=[...owned].map(i=>ALL[i]);let h="";
+  if(!c.length&&!o.length)h=`<div class="empty" style="display:block;grid-column:1/-1">Your library is empty. Add something from the store.</div>`;
+  if(c.length)h+=`<h4 class="sub">In your cart</h4>`+c.map(p=>pc(p,`<button class="btn" data-rm="${p.id}">Remove</button>`)).join("")+`<div class="chk"><div><div class="by">Total · balance ${credits.toLocaleString()}</div><div class="price">${GEM} ${total().toLocaleString()}</div></div><button class="hold" type="button"><span class="hf"><i class="hbar"></i></span><span class="ht">Hold to buy</span></button></div>`;
+  if(o.length)h+=`<h4 class="sub">Owned</h4>`+o.map(p=>pc(p,`<span class="btn done">Owned</span>`)).join("");
+  $("lpage").innerHTML=h;
+}
+let hT=null,holdEl=null;
+const burst=el=>{for(let i=0;i<14;i++){const s=document.createElement("i");s.className="spark";const a=i/14*Math.PI*2,d=70+Math.random()*60;s.style.setProperty("--x",Math.cos(a)*d+"px");s.style.setProperty("--y",Math.sin(a)*d+"px");el.appendChild(s)}};
+const purchase=b=>{const ht=b.querySelector(".ht");b.classList.remove("holding");b.classList.add("done");ht.textContent="Purchasing…";burst(b);setTimeout(()=>{setCredits(credits-total());added.forEach(id=>owned.add(id));added.clear();syncAll();ht.textContent="Purchased ✓";setTimeout(renderLib,1100)},900)};
+const startHold=b=>{if(hT||!added.size||b.classList.contains("done"))return;if(total()>credits){lack(b);return}holdEl=b;b.classList.add("holding");hT=setTimeout(()=>{hT=null;purchase(b)},1000)};
+const stopHold=()=>{if(hT){clearTimeout(hT);hT=null}if(holdEl&&!holdEl.classList.contains("done"))holdEl.classList.remove("holding");holdEl=null};
+document.addEventListener("pointerdown",e=>{const h=e.target.closest(".hold");if(h)startHold(h)});
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,stopHold));
+document.addEventListener("pointerout",e=>{if(holdEl&&!holdEl.contains(e.relatedTarget))stopHold()});
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".hold"))e.preventDefault()});
+document.addEventListener("keydown",e=>{const h=e.target.closest&&e.target.closest(".hold");if(h&&(e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();startHold(h)}});
+document.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")stopHold()});
+const replay=(...ids)=>ids.forEach(i=>{const e=$(i);e.style.animation="none";e.offsetWidth;e.style.animation=""});
+function setView(v){
+  if(v!=="about"&&v!=="credits"&&v!=="library"&&!SEC[v])v="plugins";
+  sec=v;const ab=v==="about",cr=v==="credits",lb=v==="library",st=!ab&&!cr&&!lb;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===v));
+  $("store").hidden=!st;$("team").hidden=!ab;$("cpage").hidden=!cr;$("lpage").hidden=!lb;if(lb)renderLib();
+  const H=ab?ABOUT:cr?CRED:lb?LIB:SEC[v];$("h2").innerHTML=H.h;$("hp").textContent=H.p;
+  if(st){cat="All";$("q").value="";$("q").placeholder=SEC[v].ph;chips();render()}
+  replay("hero","bar","chips");
+}
+addEventListener("hashchange",()=>setView(location.hash.slice(1)));
+setView(location.hash.slice(1));
+</script>
+</body>
+</html>
