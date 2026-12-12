@@ -227,14 +227,14 @@ document.addEventListener("click",()=>dd.classList.remove("open"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")dd.classList.remove("open")});
 const TEAM=[
 ["Vertigo","Owner of the NoSlëep Collective","Started the collective to share the tools we wished we had."],
-["Zeky","Co-owner of the NoSlëep Collective","M"],
-["Vix","Melody Mastermind","Writes the DSP and keeps every plugin light on the CPU."],
-["Doroto","Finding his sound","Shapes our mixing presets and mastering chains."],
-["Todor","Getting there","Hunts down and tests every sample before it ships."],
-["Mermi","Lead Video Editor","Turns late-night sessions into clear video lessons."],
-["Xenn","Assistant Video Editor","Cuts our tutorials and walkthroughs."],
-["Pxvcnhy","Supertrap","Looks after our producers and listens to their feedback."],
-["Vexx","Polishing","Designs how Sonar looks, moves and feels."]];
+["Zeky","Co-owner of the NoSlëep Collective",""],
+["Vix","Melody Mastermind",""],
+["Doroto","Finding his sound",""],
+["Todor","Getting there",""],
+["Mermi","Lead Video Editor",""],
+["Xenn","Assistant Video Editor",""],
+["Pxvcnhy","Supertrap",""],
+["Vexx","Polishing",""]];
 const ABOUT={h:"Meet the <span>NoSleep Collective</span>.",p:"NoSleep Collective is a group of producers, sound designers and developers who make tools for FL Studio late at night and share them here. Sonar is where our plugins, kits, editing packs and tutorials live, all made by people who use them every day."};
 const ini=n=>n.split(" ").map(w=>w[0]).join("");
 $("team").innerHTML=TEAM.map((t,i)=>`<div class="card" style="animation-delay:${i*60}ms">${art({id:100+i},`<div class="ava">${ini(t[0])}</div>`)}<div class="body"><h3>${t[0]}</h3><div class="by">${t[1]}</div><p>${t[2]}</p></div></div>`).join("");
