@@ -8,6 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <style>
+  @font-face{
+  font-family:"Planet Kosmos";
+  src:local("Planet Kosmos"),
+      url("PlanetKosmos.woff2") format("woff2"),
+      url("PlanetKosmos.woff") format("woff"),
+      url("PlanetKosmos.ttf") format("truetype"),
+      url("PlanetKosmos.otf") format("opentype");
+  font-display:swap;
+}
 :root{--bg:#141417;--panel:#1d1d22;--panel2:#26262c;--line:#33333b;--text:#ececf1;--mute:#9a9aa6;--mag:#e5199b;--mag2:#ff4fc3;--glow:rgba(229,25,155,.35);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eeeef2;--panel:#fff;--panel2:#e4e4ea;--line:#d3d3dc;--text:#1b1b20;--mute:#62626e;--glow:rgba(229,25,155,.25)}}
