@@ -172,6 +172,17 @@ a.card{display:block;color:inherit;text-decoration:none}
 .hold:disabled{opacity:.45;cursor:not-allowed}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--panel);border:1px solid var(--mag);border-radius:999px;padding:12px 22px;opacity:0;pointer-events:none;transition:.5s cubic-bezier(.22,1,.36,1);z-index:120;box-shadow:0 10px 30px -10px var(--glow)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+#team .art,#team .body{position:relative;z-index:1}
+#team .card::after{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(120deg,#141417 0%,#26262c 25%,rgba(229,25,155,.5) 52%,#26262c 76%,#141417 100%) 0 50%/320% 320%,#141417;animation:drift 12s ease-in-out infinite;transition:opacity .9s cubic-bezier(.22,1,.36,1)}
+#team .card:hover::after{opacity:1}
+#team .body h3,#team .by,#team .body p{transition:color .9s}
+#team .card:hover .body h3{color:#fff}
+#team .card:hover .by,#team .card:hover .body p{color:#cfcfd8}
+.pcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:-1;transition:opacity .9s}
+.card:hover .pcv{opacity:1}
+.fadein{animation:fade .9s .1s both}
+#lpage{transition:opacity .8s,transform .8s cubic-bezier(.22,1,.36,1)}
+#lpage.out{opacity:0;transform:translateY(12px)}
 </style>
 </head>
 <body>
@@ -567,42 +578,42 @@ const TEAM=[
   },
   {
     name:"Doroto",
-    role:"Finding his sound",
+    role:"Producer in NoSlëep Collective",
     bio:"",
     youtube:"https://www.youtube.com/@prodbydoroto",
     avatar:""
   },
   {
     name:"Todor",
-    role:"Getting there",
+    role:"Producer/Editor in NoSlëep Collective",
     bio:"",
     youtube:"https://www.youtube.com/@prodbytodor",
     avatar:""
   },
   {
     name:"Mermi",
-    role:"Lead Video Editor",
-    bio:"",
+    role:"Producer/Editor in NoSlëep Collective",
+    bio:"Not everyone who edits gets remembered. Mermi does.",
     youtube:"https://www.youtube.com/@prodbymermi",
     avatar:""
   },
   {
     name:"Xenn",
-    role:"Assistant Video Editor",
-    bio:"",
+    role:"Producer/Editor in NoSlëep Collective",
+    bio:"Focused on producing original yeat type beats and remixes.",
     youtube:"https://www.youtube.com/@prodby_xenn",
     avatar:""
   },
   {
     name:"Pxvnchy",
-    role:"Supertrap",
+    role:"Producer in NoSlëep Collective",
     bio:"",
     youtube:"https://www.youtube.com/@PXVNCHY_8O8",
     avatar:""
   },
   {
     name:"Vexx",
-    role:"Polishing",
+    role:"Future Producer in NoSlëep Collective",
     bio:"",
     youtube:"https://www.youtube.com/@ProdbyVexx1",
     avatar:""
@@ -684,7 +695,7 @@ function openM(id){const p=ALL[id];
   $("ov").classList.add("show");
 }
 const pc=(p,btn,from)=>`<div class="card" data-id="${p.id}">${art(p)}<div class="body"><h3>${p.name}</h3><div class="by">by ${p.by}${from?` · gift from ${uname(from)}`:""}</div><div class="row"><div class="price">${GEM} ${p.price.toLocaleString()}</div>${btn}</div></div></div>`;
-const empty=t=>`<div class="empty" style="display:block;grid-column:1/-1">${t}</div>`;
+const empty=t=>`<div class="empty fadein" style="display:block;grid-column:1/-1">${t}</div>`;
 const HOLD=(m,t,dis)=>`<button class="hold" type="button" data-mode="${m}"${dis?" disabled":""}><span class="hf"><i class="hbar"></i></span><span class="ht">${t}</span></button>`;
 function renderCart(){const c=[...added].map(i=>ALL[i]);
   $("lpage").innerHTML=c.length?`<h4 class="sub">In your cart</h4>`+c.map(p=>pc(p,`<button class="btn" data-rm="${p.id}">Remove</button>`)).join("")+`<div class="chk"><div><div class="by">Total · balance ${credits.toLocaleString()}</div><div class="price">${GEM} ${total().toLocaleString()}</div></div><div class="acts"><button class="btn" id="gb" type="button">Gift to a friend</button>${HOLD("buy","Hold to buy")}</div></div>`:empty("Your cart is empty. Add something from the store.")}
@@ -758,7 +769,7 @@ const purchase=b=>{
     if(gift){DB.mut(d=>{const r=d.users[to];r.owned=r.owned||[];r.gifts=r.gifts||{};ids.forEach(i=>{if(!r.owned.includes(i))r.owned.push(i);r.gifts[i]=me})});setCredits(credits-t);const back=Math.floor(t*.1);setTimeout(()=>{setCredits(credits+back);toast(`Gift sent to ${uname(to)} · +${back.toLocaleString()} credits back`)},1100)}
     else{setCredits(credits-t);ids.forEach(i=>owned.add(i))}
     added.clear();save();syncAll();ht.textContent=gift?"Gifted ✓":"Purchased ✓";
-    setTimeout(()=>{if(gift)closeGift();renderCart();if(!gift)toast("Purchased. Find it in your inventory.")},1100);
+    setTimeout(()=>{if(gift)closeGift();$("lpage").classList.add("out");setTimeout(()=>{$("lpage").classList.remove("out");renderCart()},800);if(!gift)toast("Purchased. Find it in your inventory.")},1100);
   },900);
 };
 const startHold=b=>{if(hT||b.disabled||!added.size||b.classList.contains("done"))return;if(total()>credits){lack(b);return}holdEl=b;b.classList.add("holding");hT=setTimeout(()=>{hT=null;purchase(b)},1000)};
@@ -811,10 +822,26 @@ Promise.all(TEAM.map(t=>new Promise(res=>{const im=new Image();im.onload=()=>res
   $("team").innerHTML=TEAM.map((t,i)=>{
     const src=picSrc(t),has=ok[i];
     const inner=`${has?`<img class="bgblur in" src="${src}" alt="" decoding="sync">`:""}<div class="ava">${has?`<img class="in" src="${src}" alt="${t.name}" decoding="sync">`:ini(t.name)}</div>`;
-    const body=`${art({id:100+i},inner)}<div class="body"><h3>${t.name}</h3><div class="by">${t.role}</div><p>${t.bio}</p></div>`,st=`animation-delay:${i*60}ms;animation-play-state:paused`;
+    const body=`${art({id:100+i},inner)}<div class="body"><canvas class="pcv"></canvas><h3>${t.name}</h3><div class="by">${t.role}</div><p>${t.bio}</p></div>`,st=`animation-delay:${i*60}ms;animation-play-state:paused`;
     return t.youtube?`<a class="card" href="${t.youtube}" target="_blank" rel="noopener noreferrer" style="${st}">${body}</a>`:`<div class="card" style="${st}">${body}</div>`}).join("");
-  Promise.all([...$("team").querySelectorAll("img")].map(m=>m.decode().catch(()=>{}))).then(()=>$("team").querySelectorAll(".card").forEach(c=>c.style.animationPlayState=""));
+  Promise.all([...$("team").querySelectorAll("img")].map(m=>m.decode().catch(()=>{}))).then(()=>$("team").querySelectorAll(".card").forEach(c=>{c.style.animationPlayState="";c.addEventListener("mouseenter",()=>pStart(c));c.addEventListener("mouseleave",()=>pStop(c))}));
 });
+
+/* ---- particles that fade in behind a team card while you hover it ---- */
+const pcs=new Set();let pRaf=0;
+function pLoop(){
+  pcs.forEach(o=>{const g=o.g,W=o.c.width,Hh=o.c.height;g.clearRect(0,0,W,Hh);
+    o.p.forEach(p=>{p.y-=p.v;p.a+=.03;if(p.y<-5){p.y=Hh+5;p.x=Math.random()*W}g.globalAlpha=.4+.4*Math.sin(p.a);g.fillStyle="#ff4fc3";g.shadowColor="#ff4fc3";g.shadowBlur=10;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()})});
+  pRaf=pcs.size?requestAnimationFrame(pLoop):0;
+}
+function pStart(card){
+  const c=card.querySelector(".pcv");if(!c)return;
+  const r=c.getBoundingClientRect(),o=card._pc||(card._pc={c,g:c.getContext("2d"),p:[]});
+  c.width=Math.round(r.width);c.height=Math.round(r.height);
+  if(!o.p.length)o.p=[...Array(30)].map(()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2+.5,v:Math.random()*.5+.15,a:Math.random()*6}));
+  clearTimeout(o.t);pcs.add(o);if(!pRaf)pRaf=requestAnimationFrame(pLoop);
+}
+const pStop=card=>{const o=card._pc;if(o)o.t=setTimeout(()=>pcs.delete(o),950)};
 
 /* ---- navigation ---- */
 $("nav").innerHTML=[...Object.entries(SEC).map(([k,s])=>[k,s.label]),["inventory","Inventory"],["credits","Credits"],["about","About"]].map(([k,l])=>`<button class="tab" data-tab="${k}">${l}</button>`).join("");
