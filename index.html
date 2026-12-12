@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <style>
-  @font-face{
+@font-face{
   font-family:"Planet Kosmos";
   src:local("Planet Kosmos"),
       url("PLANK___.TTF") format("truetype");
@@ -108,7 +108,9 @@ a.card{display:block;color:inherit;text-decoration:none}
 #team .ava{width:112px;height:112px;overflow:hidden}
 .ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity .8s}
 .ava img.in{opacity:1}
-#team .art{height:170px}
+#team .art{height:170px;overflow:hidden}
+.bgblur{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(22px) brightness(.85);transform:scale(1.8);opacity:0;transition:opacity .8s}
+.bgblur.in{opacity:1}
 #team .body h3{font-size:20px}
 .ava{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 26px "Planet Kosmos","Orbitron",sans-serif;color:#fff;background:rgba(20,20,23,.45);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.35)}
 @media (max-width:900px){.g3{grid-template-columns:repeat(2,1fr)}header{flex-wrap:wrap}.nav{order:3;width:calc(100% + 40px);margin:-8px -20px -24px}}
@@ -497,56 +499,56 @@ const TEAM=[
     name:"Zeky",
     role:"Co-owner of the NoSlëep Collective",
     bio:"",
-    youtube:"https://www.youtube.com/@prodbyzeky",
+    youtube:"",   // paste their YouTube channel link here
     avatar:""
   },
   {
     name:"Vix",
     role:"Melody Mastermind",
     bio:"",
-    youtube:"https://www.youtube.com/@prodbyvix333",
+    youtube:"",   // paste their YouTube channel link here
     avatar:""
   },
   {
     name:"Doroto",
     role:"Finding his sound",
     bio:"",
-    youtube:"https://www.youtube.com/@prodbydoroto",
+    youtube:"",   // paste their YouTube channel link here
     avatar:""
   },
   {
     name:"Todor",
     role:"Getting there",
     bio:"",
-    youtube:"https://www.youtube.com/@prodbytodor",
+    youtube:"",   // paste their YouTube channel link here
     avatar:""
   },
   {
     name:"Mermi",
     role:"Lead Video Editor",
     bio:"",
-    youtube:"https://www.youtube.com/@prodbymermi",
+    youtube:"",   // paste their YouTube channel link here
     avatar:""
   },
   {
     name:"Xenn",
     role:"Assistant Video Editor",
     bio:"",
-    youtube:"https://www.youtube.com/@prodby_xenn",
+    youtube:"",   // paste their YouTube channel link here
     avatar:""
   },
   {
-    name:"Pxvnchy",
+    name:"Pxvcnhy",
     role:"Supertrap",
     bio:"",
-    youtube:"https://www.youtube.com/@PXVNCHY_8O8",
-    avatar:""
+    youtube:"",   // paste their YouTube channel link here
+    avatar:"pxvnchy.png"
   },
   {
     name:"Vexx",
     role:"Polishing",
     bio:"",
-    youtube:"https://www.youtube.com/@ProdbyVexx1",
+    youtube:"",   // paste their YouTube channel link here
     avatar:""
   },
 ];
@@ -605,7 +607,11 @@ TEAM.forEach((t,i)=>{
   const src=t.avatar||PIC_FOLDER+t.name.toLowerCase().replace(/[^a-z0-9]+/g,"")+".png";
   const box=document.querySelector(`#team .ava[data-i="${i}"]`);if(!box)return;
   const img=new Image();img.alt=t.name;
-  img.onload=()=>{box.appendChild(img);requestAnimationFrame(()=>img.classList.add("in"))};
+  img.onload=()=>{
+    box.appendChild(img);requestAnimationFrame(()=>img.classList.add("in"));
+    const bg=document.createElement("div");bg.className="bgblur";bg.style.backgroundImage=`url("${src}")`;
+    box.parentElement.prepend(bg);requestAnimationFrame(()=>bg.classList.add("in"));
+  };
   img.src=src;
 });
 $("nav").innerHTML=[...Object.entries(SEC).map(([k,s])=>[k,s.label]),["credits","Credits"],["about","About"]].map(([k,l])=>`<button class="tab" data-tab="${k}">${l}</button>`).join("");
