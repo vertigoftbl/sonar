@@ -109,7 +109,7 @@ a.card{display:block;color:inherit;text-decoration:none}
 .ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity .8s}
 .ava img.in{opacity:1}
 #team .art{height:170px;overflow:hidden}
-.bgblur{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(4px) brightness(.85);transform:scale(1.8);opacity:0;transition:opacity .8s}
+.bgblur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(4px) brightness(.85);transform:scale(1.8);opacity:0;transition:opacity .8s}
 .bgblur.in{opacity:1}
 #team .body h3{font-size:20px}
 .ava{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 26px "Planet Kosmos","Orbitron",sans-serif;color:#fff;background:rgba(20,20,23,.45);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.35)}
@@ -600,19 +600,16 @@ $("ddm").addEventListener("mouseleave",()=>{hl.style.opacity=0});
 document.addEventListener("click",()=>dd.classList.remove("open"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")dd.classList.remove("open")});
 const ini=n=>n.split(" ").map(w=>w[0]).join("");
-$("team").innerHTML=TEAM.map((t,i)=>{
-  const body=`${art({id:100+i},`<div class="ava" data-i="${i}">${ini(t.name)}</div>`)}<div class="body"><h3>${t.name}</h3><div class="by">${t.role}</div><p>${t.bio}</p></div>`,st=`animation-delay:${i*60}ms`;
-  return t.youtube?`<a class="card" href="${t.youtube}" target="_blank" rel="noopener noreferrer" style="${st}">${body}</a>`:`<div class="card" style="${st}">${body}</div>`}).join("");
-TEAM.forEach((t,i)=>{
-  const src=t.avatar||PIC_FOLDER+t.name.toLowerCase().replace(/[^a-z0-9]+/g,"")+".png";
-  const box=document.querySelector(`#team .ava[data-i="${i}"]`);if(!box)return;
-  const img=new Image();img.alt=t.name;
-  img.onload=()=>{
-    box.appendChild(img);requestAnimationFrame(()=>img.classList.add("in"));
-    const bg=document.createElement("div");bg.className="bgblur";bg.style.backgroundImage=`url("${src}")`;
-    box.parentElement.prepend(bg);requestAnimationFrame(()=>bg.classList.add("in"));
-  };
-  img.src=src;
+const picSrc=t=>t.avatar||PIC_FOLDER+t.name.toLowerCase().replace(/[^a-z0-9]+/g,"")+".png";
+/* Every picture is loaded first and the team cards are built afterwards, so you never see a placeholder. */
+Promise.all(TEAM.map(t=>new Promise(res=>{const im=new Image();im.onload=()=>res(true);im.onerror=()=>res(false);im.src=picSrc(t);setTimeout(()=>res(false),4000)}))).then(ok=>{
+  $("team").innerHTML=TEAM.map((t,i)=>{
+    const src=picSrc(t),has=ok[i];
+    const inner=`${has?`<img class="bgblur in" src="${src}" alt="" decoding="sync">`:""}<div class="ava">${has?`<img class="in" src="${src}" alt="${t.name}" decoding="sync">`:ini(t.name)}</div>`;
+    const body=`${art({id:100+i},inner)}<div class="body"><h3>${t.name}</h3><div class="by">${t.role}</div><p>${t.bio}</p></div>`,st=`animation-delay:${i*60}ms;animation-play-state:paused`;
+    return t.youtube?`<a class="card" href="${t.youtube}" target="_blank" rel="noopener noreferrer" style="${st}">${body}</a>`:`<div class="card" style="${st}">${body}</div>`}).join("");
+  /* the cards stay invisible until every picture is decoded, then they all animate in together */
+  Promise.all([...$("team").querySelectorAll("img")].map(m=>m.decode().catch(()=>{}))).then(()=>$("team").querySelectorAll(".card").forEach(c=>c.style.animationPlayState=""));
 });
 $("nav").innerHTML=[...Object.entries(SEC).map(([k,s])=>[k,s.label]),["credits","Credits"],["about","About"]].map(([k,l])=>`<button class="tab" data-tab="${k}">${l}</button>`).join("");
 const GEM=`<svg class="gem" width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="currentColor"/></svg>`;
