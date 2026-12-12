@@ -235,7 +235,7 @@ const TEAM=[
 ["Xenn","Assistant Video Editor",""],
 ["Pxvcnhy","Supertrap",""],
 ["Vexx","Polishing",""]];
-const ABOUT={h:"Meet the <span>NoSleep Collective</span>.",p:"NoSleep Collective is a group of producers, sound designers and developers who make tools for FL Studio late at night and share them here. Sonar is where our plugins, kits, editing packs and tutorials live, all made by people who use them every day."};
+const ABOUT={h:"Meet the <span>NoSlëep Collective</span>.",p:"NoSlëep Collective is a group of producers, sound designers and developers who make tools for FL Studio late at night and share them here. Sonar is where our plugins, kits, editing packs and tutorials live, all made by people who use them every day."};
 const ini=n=>n.split(" ").map(w=>w[0]).join("");
 $("team").innerHTML=TEAM.map((t,i)=>`<div class="card" style="animation-delay:${i*60}ms">${art({id:100+i},`<div class="ava">${ini(t[0])}</div>`)}<div class="body"><h3>${t[0]}</h3><div class="by">${t[1]}</div><p>${t[2]}</p></div></div>`).join("");
 $("nav").innerHTML=[...Object.entries(SEC).map(([k,s])=>[k,s.label]),["credits","Credits"],["about","About"]].map(([k,l])=>`<button class="tab" data-tab="${k}">${l}</button>`).join("");
