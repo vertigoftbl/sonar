@@ -97,6 +97,11 @@ h1 span{color:var(--mag2)}
 .tab.on{background:var(--mag);color:#fff;box-shadow:0 4px 18px var(--glow)}
 .g3{grid-template-columns:repeat(3,1fr)}
 #team .card{cursor:default}
+a.card{display:block;color:inherit;text-decoration:none}
+#team a.card{cursor:pointer}
+#team .ava{width:112px;height:112px;overflow:hidden}
+.ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity .8s}
+.ava img.in{opacity:1}
 #team .art{height:170px}
 #team .body h3{font-size:20px}
 .ava{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 26px "Planet Kosmos","Orbitron",sans-serif;color:#fff;background:rgba(20,20,23,.45);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.35)}
@@ -132,7 +137,7 @@ h1 span{color:var(--mag2)}
 </section>
 <div id="store"><div class="bar" id="bar">
   <input class="search" id="q" type="search" placeholder="Search plugins, makers, tags…">
-  <div class="dd" id="dd"><button class="ddb" id="ddb" type="button"><span id="ddl">Top rated</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ddm" id="ddm"><i class="hl"></i><button type="button" class="opt sel" data-v="top">Top rated</button><button type="button" class="opt" data-v="az">Name A–Z</button></div></div>
+  <div class="dd" id="dd"><button class="ddb" id="ddb" type="button"><span id="ddl">Featured</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ddm" id="ddm"><i class="hl"></i><button type="button" class="opt sel" data-v="featured">Featured</button><button type="button" class="opt" data-v="top">Top rated</button><button type="button" class="opt" data-v="az">Name A–Z</button></div></div>
 </div>
 <div class="chips" id="chips"></div>
 <div class="grid" id="grid"></div>
@@ -143,47 +148,408 @@ h1 span{color:var(--mag2)}
 </div>
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 <script>
-const PR=[49,39,59,29,69,35,45,25,19,79,39,29];
-const P=[
-["Nebula Pad","Orbit Labs","Synth","Lush evolving pads built from layered wavetable clouds with slow morphing filters.",["Pads","Wavetable","Ambient"],4.8],
-["Voltage Bass","Lowend Works","Synth","Thick analog-style bass with a tight sub oscillator and growl modulation.",["Bass","Analog","Sub"],4.6],
-["Halo Reverb","Orbit Labs","Effect","Airy plate and hall reverb with a shimmer tail and pre-delay ducking.",["Reverb","Shimmer","Space"],4.9],
-["Crush Bay","Grit Audio","Effect","Multiband distortion and bit-crushing for crunchy drums and gritty leads.",["Distortion","Drums","Lo-fi"],4.4],
-["Glasswave EQ","Clearline","Effect","Transparent linear-phase equaliser with a live spectrum overlay.",["EQ","Mixing","Spectrum"],4.7],
-["Tape Drift","Grit Audio","Effect","Warm tape saturation with wow, flutter and a worn-out delay line.",["Tape","Delay","Vintage"],4.5],
-["Pulse Sampler","Sliceworks","Sampler","Drag-and-drop sampler with auto slicing, pitch mapping and per-slice envelopes.",["Slicing","Samples","Chop"],4.6],
-["Drumcore 808","Lowend Works","Sampler","Punchy modern kit with tunable kicks, snappy claps and glide-ready 808s.",["Drums","808","Trap"],4.8],
-["Arp Garden","Sliceworks","Utility","Pattern-based arpeggiator and chord generator with swing and humanise.",["MIDI","Arp","Chords"],4.3],
-["Limitless","Clearline","Utility","Mastering limiter with true-peak metering and loudness targets.",["Mastering","Limiter","Loudness"],4.7],
-["Vocal Sheen","Orbit Labs","Effect","One-knob vocal polish: de-ess, tone and soft compression in a single strip.",["Vocals","Compressor","De-esser"],4.5],
-["Gate Runner","Grit Audio","Utility","Rhythmic gate and trance-style volume shaper with drawable patterns.",["Gate","Rhythm","Sidechain"],4.2]
-].map((a,i)=>({id:i,name:a[0],by:a[1],cat:a[2],desc:a[3],tags:a[4],rate:a[5],price:PR[i]*50,fmt:"VST3"}));
-let nid=P.length;
-const mk=(r,f,pr)=>r.map((a,i)=>({id:nid++,name:a[0],by:a[1],cat:a[2],desc:a[3],tags:a[4],rate:a[5],price:pr[i]*50,fmt:f}));
-const SEC={
-plugins:{label:"Plugins",items:P,h:"Find your next <span>sound</span>.",p:"A curated catalogue of synths, effects and tools for FL Studio.",ph:"Search plugins, makers, tags…",cats:["All","Synth","Effect","Sampler","Utility"]},
-kits:{label:"Kits",h:"Find your next <span>kit</span>.",p:"Drum, melody, vocal and FX kits ready to drop into FL Studio.",ph:"Search kits, makers, tags…",cats:["All","Drums","Melodic","Vocals","FX"],items:mk([
-["Midnight 808s","Lowend Works","Drums","Sub-heavy 808 hits and rattling hats, tuned and ready to play.",["808","Trap","Hats"],4.8],
-["Velvet Keys","Orbit Labs","Melodic","Soft electric pianos and warm chord loops with room tone.",["Keys","Chords","Loops"],4.6],
-["Dust & Vinyl","Grit Audio","Drums","Dusty breaks and crackling textures for lo-fi boom bap.",["Lo-fi","Breaks","Vinyl"],4.5],
-["Afterglow Vocals","Sliceworks","Vocals","Chopped vocal phrases, ad-libs and breathy textures.",["Vocals","Chops","Ad-libs"],4.7],
-["Riser Lab","Clearline","FX","Risers, impacts and transitions built for big drops.",["Risers","Impacts","Sweeps"],4.4],
-["Neon Loops","Orbit Labs","Melodic","Bright synth loops and arps in key-labelled folders.",["Synth","Arps","Loops"],4.3]],"WAV",[19,24,15,29,17,22])},
-editing:{label:"Editing",h:"Find your next <span>edit</span>.",p:"Mixer templates, mastering chains and presets that speed up your workflow.",ph:"Search editing packs, makers, tags…",cats:["All","Templates","Presets"],items:mk([
-["Mix Bus Starter","Clearline","Templates","A ready-routed mixer template with buses, sends and gain staging.",["Mixer","Routing","Template"],4.7],
-["Master Chain 01","Clearline","Presets","Four mastering chains for loud, clean and wide finishes.",["Mastering","Chains","Loudness"],4.6],
-["Vocal Edit Suite","Orbit Labs","Presets","Tuning, comping and cleanup presets for fast vocal editing.",["Vocals","Tuning","Cleanup"],4.5],
-["Arrange Fast","Sliceworks","Templates","Song-structure templates with markers, colours and automation lanes.",["Arrangement","Markers","Workflow"],4.4],
-["Stem Prep Pack","Lowend Works","Presets","Export presets that label and balance every track for stems.",["Stems","Export","Workflow"],4.2],
-["Glue Rack","Grit Audio","Presets","Bus compression and saturation racks to glue drums and mixes.",["Bus","Compression","Drums"],4.6]],"FL Studio",[29,35,25,19,15,27])},
-tutorials:{label:"Tutorials",h:"Find your next <span>lesson</span>.",p:"Video lessons from beginner beats to mixing and sound design.",ph:"Search tutorials, makers, tags…",cats:["All","Beginner","Sound Design","Mixing","Workflow"],items:mk([
-["FL Studio in a Weekend","NoSleep Collective","Beginner","From blank project to finished beat with step-by-step video lessons.",["Beginner","Beats","Video"],4.9],
-["Wavetable Deep Dive","Orbit Labs","Sound Design","Design evolving pads and basses from scratch.",["Synths","Wavetable","Design"],4.7],
-["Mixing Drums Properly","Clearline","Mixing","Gain, EQ and compression for punchy drum buses.",["Drums","EQ","Compression"],4.8],
-["Fast Arrangement","Sliceworks","Workflow","Turn an eight-bar loop into a full track in an hour.",["Arrangement","Speed","Structure"],4.5],
-["Vocal Mixing Basics","Grit Audio","Mixing","Clean, tune and place vocals in a dense mix.",["Vocals","Reverb","De-essing"],4.6],
-["Sampling and Chopping","Lowend Works","Sound Design","Find, flip and layer samples without losing the vibe.",["Sampling","Chops","Layering"],4.4]],"Video",[39,45,35,29,32,27])}
+/* =====================================================================
+   EDIT YOUR STORE HERE
+   Every product is its own block with labelled fields. Change anything
+   in place. To add a product, copy a whole { ... }, block and paste it
+   inside the right section's items list.
+     price  = credits        rating = 0 to 5
+     category must match one of that section's "categories"
+   Products show in this exact order when the sort is "Featured".
+   ===================================================================== */
+const STORE={
+plugins:{
+  label:"Plugins",
+  format:"VST3",   // small tag on each product picture
+  title:"Find your next <span>sound</span>.",
+  text:"A curated catalogue of synths, effects and tools for FL Studio.",
+  search:"Search plugins, makers, tags…",
+  categories:["Synth","Effect","Sampler","Utility"],
+  items:[
+    {
+      name:"Nebula Pad",
+      by:"Orbit Labs",
+      category:"Synth",
+      price:2450,
+      rating:4.8,
+      tags:["Pads","Wavetable","Ambient"],
+      desc:"Lush evolving pads built from layered wavetable clouds with slow morphing filters."
+    },
+    {
+      name:"Voltage Bass",
+      by:"Lowend Works",
+      category:"Synth",
+      price:1950,
+      rating:4.6,
+      tags:["Bass","Analog","Sub"],
+      desc:"Thick analog-style bass with a tight sub oscillator and growl modulation."
+    },
+    {
+      name:"Halo Reverb",
+      by:"Orbit Labs",
+      category:"Effect",
+      price:2950,
+      rating:4.9,
+      tags:["Reverb","Shimmer","Space"],
+      desc:"Airy plate and hall reverb with a shimmer tail and pre-delay ducking."
+    },
+    {
+      name:"Crush Bay",
+      by:"Grit Audio",
+      category:"Effect",
+      price:1450,
+      rating:4.4,
+      tags:["Distortion","Drums","Lo-fi"],
+      desc:"Multiband distortion and bit-crushing for crunchy drums and gritty leads."
+    },
+    {
+      name:"Glasswave EQ",
+      by:"Clearline",
+      category:"Effect",
+      price:3450,
+      rating:4.7,
+      tags:["EQ","Mixing","Spectrum"],
+      desc:"Transparent linear-phase equaliser with a live spectrum overlay."
+    },
+    {
+      name:"Tape Drift",
+      by:"Grit Audio",
+      category:"Effect",
+      price:1750,
+      rating:4.5,
+      tags:["Tape","Delay","Vintage"],
+      desc:"Warm tape saturation with wow, flutter and a worn-out delay line."
+    },
+    {
+      name:"Pulse Sampler",
+      by:"Sliceworks",
+      category:"Sampler",
+      price:2250,
+      rating:4.6,
+      tags:["Slicing","Samples","Chop"],
+      desc:"Drag-and-drop sampler with auto slicing, pitch mapping and per-slice envelopes."
+    },
+    {
+      name:"Drumcore 808",
+      by:"Lowend Works",
+      category:"Sampler",
+      price:1250,
+      rating:4.8,
+      tags:["Drums","808","Trap"],
+      desc:"Punchy modern kit with tunable kicks, snappy claps and glide-ready 808s."
+    },
+    {
+      name:"Arp Garden",
+      by:"Sliceworks",
+      category:"Utility",
+      price:950,
+      rating:4.3,
+      tags:["MIDI","Arp","Chords"],
+      desc:"Pattern-based arpeggiator and chord generator with swing and humanise."
+    },
+    {
+      name:"Limitless",
+      by:"Clearline",
+      category:"Utility",
+      price:3950,
+      rating:4.7,
+      tags:["Mastering","Limiter","Loudness"],
+      desc:"Mastering limiter with true-peak metering and loudness targets."
+    },
+    {
+      name:"Vocal Sheen",
+      by:"Orbit Labs",
+      category:"Effect",
+      price:1950,
+      rating:4.5,
+      tags:["Vocals","Compressor","De-esser"],
+      desc:"One-knob vocal polish: de-ess, tone and soft compression in a single strip."
+    },
+    {
+      name:"Gate Runner",
+      by:"Grit Audio",
+      category:"Utility",
+      price:1450,
+      rating:4.2,
+      tags:["Gate","Rhythm","Sidechain"],
+      desc:"Rhythmic gate and trance-style volume shaper with drawable patterns."
+    },
+  ]
+},
+kits:{
+  label:"Kits",
+  format:"WAV",   // small tag on each product picture
+  title:"Find your next <span>kit</span>.",
+  text:"Drum, melody, vocal and FX kits ready to drop into FL Studio.",
+  search:"Search kits, makers, tags…",
+  categories:["Drums","Melodic","Vocals","FX"],
+  items:[
+    {
+      name:"Midnight 808s",
+      by:"Lowend Works",
+      category:"Drums",
+      price:950,
+      rating:4.8,
+      tags:["808","Trap","Hats"],
+      desc:"Sub-heavy 808 hits and rattling hats, tuned and ready to play."
+    },
+    {
+      name:"Velvet Keys",
+      by:"Orbit Labs",
+      category:"Melodic",
+      price:1200,
+      rating:4.6,
+      tags:["Keys","Chords","Loops"],
+      desc:"Soft electric pianos and warm chord loops with room tone."
+    },
+    {
+      name:"Dust & Vinyl",
+      by:"Grit Audio",
+      category:"Drums",
+      price:750,
+      rating:4.5,
+      tags:["Lo-fi","Breaks","Vinyl"],
+      desc:"Dusty breaks and crackling textures for lo-fi boom bap."
+    },
+    {
+      name:"Afterglow Vocals",
+      by:"Sliceworks",
+      category:"Vocals",
+      price:1450,
+      rating:4.7,
+      tags:["Vocals","Chops","Ad-libs"],
+      desc:"Chopped vocal phrases, ad-libs and breathy textures."
+    },
+    {
+      name:"Riser Lab",
+      by:"Clearline",
+      category:"FX",
+      price:850,
+      rating:4.4,
+      tags:["Risers","Impacts","Sweeps"],
+      desc:"Risers, impacts and transitions built for big drops."
+    },
+    {
+      name:"Neon Loops",
+      by:"Orbit Labs",
+      category:"Melodic",
+      price:1100,
+      rating:4.3,
+      tags:["Synth","Arps","Loops"],
+      desc:"Bright synth loops and arps in key-labelled folders."
+    },
+  ]
+},
+editing:{
+  label:"Editing",
+  format:"FL Studio",   // small tag on each product picture
+  title:"Find your next <span>edit</span>.",
+  text:"Mixer templates, mastering chains and presets that speed up your workflow.",
+  search:"Search editing packs, makers, tags…",
+  categories:["Templates","Presets"],
+  items:[
+    {
+      name:"Mix Bus Starter",
+      by:"Clearline",
+      category:"Templates",
+      price:1450,
+      rating:4.7,
+      tags:["Mixer","Routing","Template"],
+      desc:"A ready-routed mixer template with buses, sends and gain staging."
+    },
+    {
+      name:"Master Chain 01",
+      by:"Clearline",
+      category:"Presets",
+      price:1750,
+      rating:4.6,
+      tags:["Mastering","Chains","Loudness"],
+      desc:"Four mastering chains for loud, clean and wide finishes."
+    },
+    {
+      name:"Vocal Edit Suite",
+      by:"Orbit Labs",
+      category:"Presets",
+      price:1250,
+      rating:4.5,
+      tags:["Vocals","Tuning","Cleanup"],
+      desc:"Tuning, comping and cleanup presets for fast vocal editing."
+    },
+    {
+      name:"Arrange Fast",
+      by:"Sliceworks",
+      category:"Templates",
+      price:950,
+      rating:4.4,
+      tags:["Arrangement","Markers","Workflow"],
+      desc:"Song-structure templates with markers, colours and automation lanes."
+    },
+    {
+      name:"Stem Prep Pack",
+      by:"Lowend Works",
+      category:"Presets",
+      price:750,
+      rating:4.2,
+      tags:["Stems","Export","Workflow"],
+      desc:"Export presets that label and balance every track for stems."
+    },
+    {
+      name:"Glue Rack",
+      by:"Grit Audio",
+      category:"Presets",
+      price:1350,
+      rating:4.6,
+      tags:["Bus","Compression","Drums"],
+      desc:"Bus compression and saturation racks to glue drums and mixes."
+    },
+  ]
+},
+tutorials:{
+  label:"Tutorials",
+  format:"Video",   // small tag on each product picture
+  title:"Find your next <span>lesson</span>.",
+  text:"Video lessons from beginner beats to mixing and sound design.",
+  search:"Search tutorials, makers, tags…",
+  categories:["Beginner","Sound Design","Mixing","Workflow"],
+  items:[
+    {
+      name:"FL Studio in a Weekend",
+      by:"NoSleep Collective",
+      category:"Beginner",
+      price:1950,
+      rating:4.9,
+      tags:["Beginner","Beats","Video"],
+      desc:"From blank project to finished beat with step-by-step video lessons."
+    },
+    {
+      name:"Wavetable Deep Dive",
+      by:"Orbit Labs",
+      category:"Sound Design",
+      price:2250,
+      rating:4.7,
+      tags:["Synths","Wavetable","Design"],
+      desc:"Design evolving pads and basses from scratch."
+    },
+    {
+      name:"Mixing Drums Properly",
+      by:"Clearline",
+      category:"Mixing",
+      price:1750,
+      rating:4.8,
+      tags:["Drums","EQ","Compression"],
+      desc:"Gain, EQ and compression for punchy drum buses."
+    },
+    {
+      name:"Fast Arrangement",
+      by:"Sliceworks",
+      category:"Workflow",
+      price:1450,
+      rating:4.5,
+      tags:["Arrangement","Speed","Structure"],
+      desc:"Turn an eight-bar loop into a full track in an hour."
+    },
+    {
+      name:"Vocal Mixing Basics",
+      by:"Grit Audio",
+      category:"Mixing",
+      price:1600,
+      rating:4.6,
+      tags:["Vocals","Reverb","De-essing"],
+      desc:"Clean, tune and place vocals in a dense mix."
+    },
+    {
+      name:"Sampling and Chopping",
+      by:"Lowend Works",
+      category:"Sound Design",
+      price:1350,
+      rating:4.4,
+      tags:["Sampling","Chops","Layering"],
+      desc:"Find, flip and layer samples without losing the vibe."
+    },
+  ]
+},
 };
+
+/* =====================================================================
+   EDIT YOUR TEAM HERE
+   Pictures: put each member's PNG next to this file, named after them in
+   lowercase with no spaces: vertigo.png, zeky.png, vix.png and so on.
+   If a picture is missing, the card shows the member's initial instead.
+   youtube = their channel link. Clicking the card opens it ("" = no link).
+   avatar  = optional. Use a different file or link for one member.
+   ===================================================================== */
+const PIC_FOLDER="";   // "" = same folder as this file, or a folder like "pics/"
+const TEAM=[
+  {
+    name:"Vertigo",
+    role:"Owner of the NoSlëep Collective",
+    bio:"Started the collective to share the tools we wished we had.",
+    youtube:"https://www.youtube.com/@prodbyVERTIGO2",
+    avatar:""
+  },
+  {
+    name:"Zeky",
+    role:"Co-owner of the NoSlëep Collective",
+    bio:"",
+    youtube:"",   // paste their YouTube channel link here
+    avatar:""
+  },
+  {
+    name:"Vix",
+    role:"Melody Mastermind",
+    bio:"",
+    youtube:"",   // paste their YouTube channel link here
+    avatar:""
+  },
+  {
+    name:"Doroto",
+    role:"Finding his sound",
+    bio:"",
+    youtube:"",   // paste their YouTube channel link here
+    avatar:""
+  },
+  {
+    name:"Todor",
+    role:"Getting there",
+    bio:"",
+    youtube:"",   // paste their YouTube channel link here
+    avatar:""
+  },
+  {
+    name:"Mermi",
+    role:"Lead Video Editor",
+    bio:"",
+    youtube:"",   // paste their YouTube channel link here
+    avatar:""
+  },
+  {
+    name:"Xenn",
+    role:"Assistant Video Editor",
+    bio:"",
+    youtube:"",   // paste their YouTube channel link here
+    avatar:""
+  },
+  {
+    name:"Pxvcnhy",
+    role:"Supertrap",
+    bio:"",
+    youtube:"",   // paste their YouTube channel link here
+    avatar:""
+  },
+  {
+    name:"Vexx",
+    role:"Polishing",
+    bio:"",
+    youtube:"",   // paste their YouTube channel link here
+    avatar:""
+  },
+];
+const ABOUT={h:"Meet the <span>NoSlëep Collective</span>.",p:"NoSlëep Collective is a group of producers, sound designers and developers who make tools for FL Studio late at night and share them here. Sonar is where our plugins, kits, editing packs and tutorials live, all made by people who use them every day."};
+
+/* ===================== end of the editable part ===================== */
+let nid=0;
+const SEC={};
+for(const [k,s] of Object.entries(STORE)){SEC[k]={label:s.label,h:s.title,p:s.text,ph:s.search,cats:["All",...s.categories],items:s.items.map(i=>({id:nid++,name:i.name,by:i.by,cat:i.category,desc:i.desc,tags:i.tags,rate:i.rating,price:i.price,fmt:i.format||s.format}))}}
 const ALL=Object.values(SEC).flatMap(s=>s.items);
 let cat="All",added=new Set(),owned=new Set(),sec="plugins";
 const $=id=>document.getElementById(id);
@@ -192,7 +558,7 @@ return `<div class="art" style="background:radial-gradient(circle at ${x}% 30%,r
 function render(){
   const q=$("q").value.trim().toLowerCase();
   let l=SEC[sec].items.filter(p=>(cat==="All"||p.cat===cat)&&(!q||(p.name+p.by+p.desc+p.tags.join(" ")).toLowerCase().includes(q)));
-  l.sort(sortv==="az"?(a,b)=>a.name.localeCompare(b.name):(a,b)=>b.rate-a.rate);
+  if(sortv==="az")l.sort((a,b)=>a.name.localeCompare(b.name));else if(sortv==="top")l.sort((a,b)=>b.rate-a.rate);
   $("grid").innerHTML=l.map((p,i)=>`<div class="card" style="animation-delay:${i*50}ms" data-id="${p.id}">${art(p)}<div class="body"><h3>${p.name}</h3><div class="by">by ${p.by}</div><p>${p.desc}</p><div class="row"><div class="price">${GEM} ${p.price.toLocaleString()}</div><button class="btn ${bs(p.id)[0]}" data-add="${p.id}">${bs(p.id)[1]}</button></div></div></div>`).join("");
   $("empty").style.display=l.length?"none":"block";
   $("count").textContent=added.size+owned.size;
@@ -217,7 +583,7 @@ document.addEventListener("click",e=>{
   const c=e.target.closest(".card[data-id]");if(c)openM(+c.dataset.id);
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("ov").classList.remove("show")});
-$("q").addEventListener("input",render);let sortv="top";
+$("q").addEventListener("input",render);let sortv="featured";
 const dd=$("dd"),hl=dd.querySelector(".hl"),opts=[...dd.querySelectorAll(".opt")];
 const moveHl=o=>{hl.style.transform=`translateY(${o.offsetTop}px)`;hl.style.height=o.offsetHeight+"px"};
 $("ddb").addEventListener("click",e=>{e.stopPropagation();dd.classList.toggle("open");if(dd.classList.contains("open")){hl.style.transition="none";hl.style.opacity=0;moveHl(opts.find(o=>o.dataset.v===sortv));hl.offsetWidth;hl.style.transition=""}});
@@ -225,19 +591,17 @@ opts.forEach(o=>{o.addEventListener("mouseenter",()=>{moveHl(o);hl.style.opacity
 $("ddm").addEventListener("mouseleave",()=>{hl.style.opacity=0});
 document.addEventListener("click",()=>dd.classList.remove("open"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")dd.classList.remove("open")});
-const TEAM=[
-["Vertigo","Owner of the NoSlëep Collective","Started the collective to share the tools we wished we had."],
-["Zeky","Co-owner of the NoSlëep Collective",""],
-["Vix","Melody Mastermind",""],
-["Doroto","Finding his sound",""],
-["Todor","Getting there",""],
-["Mermi","Lead Video Editor",""],
-["Xenn","Assistant Video Editor",""],
-["Pxvcnhy","Supertrap",""],
-["Vexx","Polishing",""]];
-const ABOUT={h:"Meet the <span>NoSlëep Collective</span>.",p:"NoSlëep Collective is a group of producers, sound designers and developers who make tools for FL Studio late at night and share them here. Sonar is where our plugins, kits, editing packs and tutorials live, all made by people who use them every day."};
 const ini=n=>n.split(" ").map(w=>w[0]).join("");
-$("team").innerHTML=TEAM.map((t,i)=>`<div class="card" style="animation-delay:${i*60}ms">${art({id:100+i},`<div class="ava">${ini(t[0])}</div>`)}<div class="body"><h3>${t[0]}</h3><div class="by">${t[1]}</div><p>${t[2]}</p></div></div>`).join("");
+$("team").innerHTML=TEAM.map((t,i)=>{
+  const body=`${art({id:100+i},`<div class="ava" data-i="${i}">${ini(t.name)}</div>`)}<div class="body"><h3>${t.name}</h3><div class="by">${t.role}</div><p>${t.bio}</p></div>`,st=`animation-delay:${i*60}ms`;
+  return t.youtube?`<a class="card" href="${t.youtube}" target="_blank" rel="noopener noreferrer" style="${st}">${body}</a>`:`<div class="card" style="${st}">${body}</div>`}).join("");
+TEAM.forEach((t,i)=>{
+  const src=t.avatar||PIC_FOLDER+t.name.toLowerCase().replace(/[^a-z0-9]+/g,"")+".png";
+  const box=document.querySelector(`#team .ava[data-i="${i}"]`);if(!box)return;
+  const img=new Image();img.alt=t.name;
+  img.onload=()=>{box.appendChild(img);requestAnimationFrame(()=>img.classList.add("in"))};
+  img.src=src;
+});
 $("nav").innerHTML=[...Object.entries(SEC).map(([k,s])=>[k,s.label]),["credits","Credits"],["about","About"]].map(([k,l])=>`<button class="tab" data-tab="${k}">${l}</button>`).join("");
 const GEM=`<svg class="gem" width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="currentColor"/></svg>`;
 const LIB={h:"Your <span>library</span>.",p:"Review your cart, then hold the button for one second to buy everything with credits."};
