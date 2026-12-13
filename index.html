@@ -132,7 +132,8 @@ a.card{display:block;color:inherit;text-decoration:none}
 @keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.card,.gem{animation:none!important}}
 #auth{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:linear-gradient(120deg,#141417 0%,#26262c 25%,rgba(229,25,155,.5) 52%,#26262c 76%,#141417 100%) 0 50%/320% 320%,#141417;animation:drift 12s ease-in-out infinite}
-.in #auth{display:none}
+.in #auth,.ld #auth{display:none}
+.ld .wrap{visibility:hidden}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .acard{position:relative;width:min(380px,100%);display:flex;flex-direction:column;align-items:center;gap:26px;animation:rise .9s cubic-bezier(.2,.7,.2,1) backwards}
 .alogo{display:flex;flex-direction:column;align-items:center;gap:14px}
@@ -183,10 +184,26 @@ a.card{display:block;color:inherit;text-decoration:none}
 .fadein{animation:fade .9s .1s both}
 #lpage{transition:opacity .8s,transform .8s cubic-bezier(.22,1,.36,1)}
 #lpage.out{opacity:0;transform:translateY(12px)}
+.rcv{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.rcv h3{margin:0}
+.gbox{width:120px;height:120px;animation:wob 2.2s ease-in-out infinite}
+.gbox svg{width:100%;height:100%;overflow:visible}
+.gbox .lid{transform-origin:50% 100%;transform-box:fill-box;transition:transform .8s cubic-bezier(.22,1,.36,1),opacity .8s}
+.gbox.open{animation:none}
+.gbox.open .lid{transform:translateY(-40px) rotate(-20deg);opacity:0}
+.gbox.shaky{animation:wob .22s linear infinite}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.rv{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+.rcard{flex:1 1 150px;max-width:210px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px;border-radius:18px;background:var(--panel2);border:1px solid var(--mag);box-shadow:0 0 24px var(--glow);opacity:0;animation:rpop .8s cubic-bezier(.2,.9,.2,1.2) forwards}
+.rcard.fly{animation:rfly .9s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes rpop{from{opacity:0;transform:translateY(30px) scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes rfly{from{opacity:1;transform:none}to{opacity:0;transform:translateY(70px) scale(.3)}}
+.rart{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--mag),#3b3b45)}
+.rart .gem{width:28px;height:28px;animation:none}
 </style>
 </head>
 <body>
-
+<script>try{if(localStorage.getItem("sb-parczxrmgupxfsftfhnd-auth-token"))document.documentElement.classList.add("ld")}catch(e){}</script>
 <div class="wrap">
 <header>
   <div class="brand"><div class="logo"></div><h1>SONAR</h1></div>
@@ -211,6 +228,7 @@ a.card{display:block;color:inherit;text-decoration:none}
 </div>
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 <div class="ov" id="gov"><div class="modal" id="gm"></div></div>
+<div class="ov" id="rov"><div class="modal" id="rm"></div></div>
 <div id="fs"></div>
 <aside id="fp"><div class="fh"><h3>Friends</h3><button class="btn" id="fclose" type="button">Close</button></div>
 <div class="who">Signed in as <b id="who"></b> · <button class="lnk" id="lo" type="button">Log out</button></div>
@@ -630,8 +648,8 @@ const ABOUT={h:"Meet the <span>NoSlëep Collective</span>.",p:"NoSlëep Collecti
 
 /* ===================== end of the editable part ===================== */
 let nid=0;const SEC={};
-for(const [k,s] of Object.entries(STORE)){SEC[k]={label:s.label,h:s.title,p:s.text,ph:s.search,cats:["All",...s.categories],items:s.items.map(i=>({id:nid++,name:i.name,by:i.by,cat:i.category,desc:i.desc,tags:i.tags,rate:i.rating,price:i.price,fmt:i.format||s.format}))}}
-const ALL=Object.values(SEC).flatMap(s=>s.items);
+for(const [k,s] of Object.entries(STORE)){SEC[k]={label:s.label,h:s.title,p:s.text,ph:s.search,cats:["All",...s.categories],items:s.items.map(i=>({id:nid++,sku:i.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),name:i.name,by:i.by,cat:i.category,desc:i.desc,tags:i.tags,rate:i.rating,price:i.price,fmt:i.format||s.format}))}}
+const ALL=Object.values(SEC).flatMap(s=>s.items),S2I={};ALL.forEach((p,i)=>S2I[p.sku]=i);
 const $=id=>document.getElementById(id),qa=s=>[...document.querySelectorAll(s)],H=document.documentElement;
 const GEM=`<svg class="gem" width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="currentColor"/></svg>`;
 const PAGES={
@@ -647,14 +665,12 @@ const today=()=>new Date().toISOString().slice(0,10),key=s=>s.trim().toLowerCase
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2800)};
 
 /* ---- account authentication: Supabase ---- */
-let myUid = null;
-let profileChannel = null;
-let friendPage = 0;
-let friendTotal = 0;
-const FRIENDS_PER_PAGE = 10;
+let myUid=null,liveChannel=null,pollT=null,friendPage=0,friendTotal=0,authBusy=false,lastAuth=0,giftName="",giftQ=[],opening=false,rSnooze=0;
+const FRIENDS_PER_PAGE=10;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* The local DB is retained temporarily for the existing shop/cart/inventory UI.
-   Authentication and public usernames are now handled by Supabase. */
+/* The shop, cart, inventory and credits still live in this browser (the DB below).
+   Accounts, usernames, friends and gifts live in Supabase. */
 const DB={get(){try{return JSON.parse(localStorage.getItem("sonar.db"))||{users:{}}}catch(e){return{users:{}}}},
   mut(f){const d=DB.get();f(d);try{localStorage.setItem("sonar.db",JSON.stringify(d))}catch(e){}return d}};
 const uname=k=>(DB.get().users[k]||{}).name||k;
@@ -667,11 +683,11 @@ async function authGo(mode,email,pw,username){
   if(mode==="up"){
     const k=key(username||"");
     if(!/^[a-z0-9_.-]{3,16}$/.test(k))return "Usernames must be 3–16 characters: letters, numbers, . _ or -.";
-    const {data,error}=await sb.auth.signUp({
-      email,password:pw,
-      options:{data:{username:k}}
-    });
-    if(error)return error.message;
+    const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{username:k}}});
+    if(error){
+      if(error.status===429||/after \d+ seconds|rate limit/i.test(error.message))return "Too many sign-up emails right now. If you just created this account, check your inbox (and spam) for the confirmation link. Otherwise try again in a minute.";
+      return error.message;
+    }
     if(data.session){
       try{await enterFromAuth(data.user)}catch(e){return "Account created, but profile setup failed: "+e.message}
       return "";
@@ -683,34 +699,33 @@ async function authGo(mode,email,pw,username){
   try{await enterFromAuth(data.user)}catch(e){return "Signed in, but profile setup failed: "+e.message}
   return "";
 }
-
 async function enterFromAuth(user){
   const {data:profile,error}=await sb.from("profiles").select("id, username").eq("id",user.id).single();
   if(error)throw error;
-  if(!profile?.username)throw new Error("No username profile was found. Check that the profiles table trigger from Step 2 was created.");
+  if(!profile?.username)throw new Error("No username profile was found. Check that the profiles table trigger was created.");
   myUid=user.id;
   const k=profile.username;
   DB.mut(d=>{d.users[k] ||= {name:k,credits:0,added:[],owned:[],gifts:{},friends:[],claims:{}};});
   enter(k);
-  subscribeProfiles();
+  subscribeLive();
 }
-
 function enter(k){
   me=k;const u=DB.get().users[k];
-  credits=u.credits||0;added=new Set(u.added||[]);owned=new Set(u.owned||[]);gifts=u.gifts||{};claims=u.claims||{};friends=u.friends||[];
-  $("cc").textContent=credits;$("fc").textContent=friends.length;$("who").textContent=u.name;
-  buildCredits();H.classList.add("in");fxOn=false;syncAll();setView(location.hash.slice(1));
+  credits=u.credits||0;added=new Set(u.added||[]);owned=new Set(u.owned||[]);gifts=u.gifts||{};claims=u.claims||{};friends=[];
+  $("cc").textContent=credits;$("fc").textContent=0;$("who").textContent=u.name;
+  buildCredits();H.classList.remove("ld");H.classList.add("in");fxOn=false;syncAll();setView(location.hash.slice(1));
+  loadFriends();loadGifts();
 }
 async function logout(){
   try{await sb.auth.signOut()}catch(e){console.error(e)}
-  if(profileChannel){await sb.removeChannel(profileChannel);profileChannel=null;}
-  myUid=null;me=null;closeFriends();closeGift();H.classList.remove("in");showAuth();
+  if(liveChannel){await sb.removeChannel(liveChannel);liveChannel=null}
+  clearInterval(pollT);giftQ=[];opening=false;$("rov").classList.remove("show");
+  myUid=null;me=null;friends=[];closeFriends();closeGift();H.classList.remove("in","ld");showAuth();
 }
 function showAuth(){$("au").value=$("ap").value=$("an").value="";$("ae").textContent="";updateAuthFields();startFx()}
 function updateAuthFields(){
   const signup=amode==="up";
-  $("an").hidden=!signup;
-  $("an").required=signup;
+  $("an").hidden=!signup;$("an").required=signup;
   $("au").autocomplete="email";
   $("ap").autocomplete=signup?"new-password":"current-password";
   $("ap").placeholder=signup?"Password (minimum 8 characters)":"Password";
@@ -766,36 +781,38 @@ $("fr").innerHTML='Friends <b id="fc">0</b>';
 const setCredits=n=>{const from=credits,t0=performance.now();credits=n;save();const cr=$("cr");cr.classList.add("pop");setTimeout(()=>cr.classList.remove("pop"),700);const step=t=>{const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);$("cc").textContent=Math.round(from+(n-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 const lack=b=>{const x=b.querySelector(".ht")||b,t=x.textContent;x.textContent="Not enough credits";b.classList.add("shake");$("cr").classList.add("shake");setTimeout(()=>{x.textContent=t;b.classList.remove("shake");$("cr").classList.remove("shake")},1400)};
 
-/* ---- friends drawer and live Supabase username search ---- */
-const frow=(d,k,btn)=>`<div class="frow"><span class="fav">${(d.users[k].name||k)[0].toUpperCase()}</span><span>${d.users[k].name||k}</span>${btn}</div>`;
+/* ---- friends drawer ---- */
+const frow=(n,btn)=>`<div class="frow"><span class="fav">${esc(n[0].toUpperCase())}</span><span>${esc(n)}</span>${btn}</div>`;
+const isFriend=id=>friends.some(f=>f.id===id);
+async function loadFriends(){
+  if(!myUid)return;
+  const {data,error}=await sb.rpc("list_friends");
+  if(error){console.error(error);return}
+  friends=data||[];$("fc").textContent=friends.length;
+  if(H.classList.contains("fo")){if(ftab==="list")fill();else searchProfiles()}
+}
 async function searchProfiles(){
   const box=$("fres");if(!box||!myUid)return;
   const q=$("fq").value.trim();
-  if(!q){box.innerHTML='<div class="note">Type a username to search.</div>';$("fpage").textContent="Page 1 of 1";$("fprev").disabled=true;$("fnext").disabled=true;return;}
-  box.innerHTML='<div class="note">Searching…</div>';
+  if(!q){box.innerHTML='<div class="note">Type a username to search.</div>';$("fpage").textContent="Page 1 of 1";$("fprev").disabled=true;$("fnext").disabled=true;return}
   const from=friendPage*FRIENDS_PER_PAGE,to=from+FRIENDS_PER_PAGE-1;
-  const {data,count,error}=await sb.from("profiles")
-    .select("id, username",{count:"exact"})
-    .ilike("username",`%${q}%`)
-    .neq("id",myUid)
-    .order("username",{ascending:true})
-    .range(from,to);
-  if(error){box.innerHTML=`<div class="note">Search failed: ${error.message}</div>`;return;}
+  const {data,count,error}=await sb.from("profiles").select("id, username",{count:"exact"}).ilike("username",`%${q}%`).neq("id",myUid).order("username",{ascending:true}).range(from,to);
+  if($("fq").value.trim()!==q)return;   // you typed something else meanwhile
+  if(error){box.innerHTML=`<div class="note">Search failed: ${esc(error.message)}</div>`;return}
   friendTotal=count||0;
-  box.innerHTML=data?.length?data.map(u=>`<div class="frow"><span class="fav">${u.username[0].toUpperCase()}</span><span>${u.username}</span><span class="note">User</span></div>`).join(""):'<div class="note">No users found.</div>';
+  box.innerHTML=data?.length?data.map(u=>frow(u.username,isFriend(u.id)?'<span class="note">Added ✓</span>':`<button class="btn pri" data-addf="${u.id}">Add</button>`)).join(""):'<div class="note">No users found.</div>';
   const pages=Math.max(1,Math.ceil(friendTotal/FRIENDS_PER_PAGE));
   $("fpage").textContent=`Page ${Math.min(friendPage+1,pages)} of ${pages} · ${friendTotal} users`;
-  $("fprev").disabled=friendPage===0;
-  $("fnext").disabled=friendPage>=pages-1;
+  $("fprev").disabled=friendPage===0;$("fnext").disabled=friendPage>=pages-1;
 }
 function fill(){
-  if(ftab==="add"){searchProfiles();return;}
-  const d=DB.get(),b=$("fb");if(!b)return;
-  b.innerHTML=friends.length?friends.filter(f=>d.users[f]).map(f=>frow(d,f,`<button class="btn" data-unf="${f}">Remove</button>`)).join(""):`<div class="note">No friends yet. Open “Add friends” to find people.</div>`;
+  if(ftab==="add"){searchProfiles();return}
+  const b=$("fb");if(!b)return;
+  b.innerHTML=friends.length?friends.map(f=>frow(f.username,`<button class="btn" data-unf="${f.id}">Remove</button>`)).join(""):`<div class="note">No friends yet. Open “Add friends” to find people.</div>`;
 }
 function tabShell(){
   qa("#ft button").forEach(b=>b.classList.toggle("on",b.dataset.t===ftab));$("ft").style.setProperty("--i",ftab==="list"?0:1);
-  if(ftab==="list"){$("fb").innerHTML="";fill();return;}
+  if(ftab==="list"){$("fb").innerHTML="";fill();return}
   friendPage=0;
   $("fb").innerHTML=`<input class="search" id="fq" placeholder="Search usernames…" autocomplete="off" autocapitalize="off"><div id="fres"></div><div class="acts" style="justify-content:center;margin-top:12px"><button class="btn" id="fprev" type="button" disabled>←</button><span id="fpage" class="note">Page 1 of 1</span><button class="btn" id="fnext" type="button" disabled>→</button></div>`;
   $("fq").oninput=()=>{friendPage=0;searchProfiles()};
@@ -803,57 +820,95 @@ function tabShell(){
   $("fnext").onclick=()=>{const pages=Math.max(1,Math.ceil(friendTotal/FRIENDS_PER_PAGE));if(friendPage+1<pages){friendPage++;searchProfiles()}};
   fill();
 }
-const openFriends=t=>{if(t)ftab=t;tabShell();H.classList.add("fo")},closeFriends=()=>H.classList.remove("fo");
-function refF(){friends=(DB.get().users[me]||{}).friends||[];$("fc").textContent=friends.length;if(H.classList.contains("fo")&&ftab==="list")fill()}
-const addF=f=>{DB.mut(d=>{const a=d.users[me],b=d.users[f];if(!b)return;a.friends=a.friends||[];b.friends=b.friends||[];if(!a.friends.includes(f))a.friends.push(f);if(!b.friends.includes(me))b.friends.push(me)});refF()};
-const unF=f=>{DB.mut(d=>{const a=d.users[me],b=d.users[f];a.friends=(a.friends||[]).filter(x=>x!==f);if(b)b.friends=(b.friends||[]).filter(x=>x!==me)});refF()};
-function subscribeProfiles(){
-  if(profileChannel)sb.removeChannel(profileChannel);
-  profileChannel=sb.channel("sonar-live-profiles")
-    .on("postgres_changes",{event:"INSERT",schema:"public",table:"profiles"},()=>{
-      if(H.classList.contains("fo")&&ftab==="add")searchProfiles();
-    }).subscribe();
+const openFriends=t=>{if(t)ftab=t;tabShell();H.classList.add("fo");loadFriends()},closeFriends=()=>H.classList.remove("fo");
+async function addF(id,btn){
+  if(btn){btn.disabled=true;btn.textContent="Adding…"}
+  const {error}=await sb.rpc("add_friend",{p_friend:id});
+  if(error){toast(error.message);if(btn){btn.disabled=false;btn.textContent="Add"}return}
+  await loadFriends();   // the search row now says "Added ✓" and they appear in your list
 }
-/* Local-only shop data sync between tabs (not cross-user/cloud sync). */
+async function unF(id){const {error}=await sb.rpc("remove_friend",{p_friend:id});if(error)toast(error.message);await loadFriends()}
+/* live updates: new sign-ups, friends and gifts arrive without a refresh (with a slow backup check every few seconds) */
+function subscribeLive(){
+  if(liveChannel)sb.removeChannel(liveChannel);
+  liveChannel=sb.channel("sonar-live")
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"profiles"},()=>{if(H.classList.contains("fo")&&ftab==="add")searchProfiles()})
+    .on("postgres_changes",{event:"*",schema:"public",table:"friendships",filter:`user_id=eq.${myUid}`},()=>loadFriends())
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"gifts",filter:`to_user=eq.${myUid}`},()=>loadGifts())
+    .subscribe();
+  clearInterval(pollT);
+  pollT=setInterval(()=>{if(document.hidden||!myUid)return;loadFriends();loadGifts()},8000);
+}
+/* other tabs of the same account share the shop data stored in this browser */
 addEventListener("storage",e=>{
   if(e.key!=="sonar.db"||!me)return;
-  const u=DB.get().users[me];if(!u){logout();return}
-  refF();
-  const nw=(u.owned||[]).filter(i=>!owned.has(i));nw.forEach(i=>{owned.add(i);if((u.gifts||{})[i])gifts[i]=u.gifts[i]});
-  if(nw.length){const g=nw.filter(i=>(u.gifts||{})[i]);if(g.length)toast(`${uname(u.gifts[g[0]])} gifted you ${ALL[g[0]].name}${g.length>1?` +${g.length-1} more`:""}`);syncAll();if(sec==="inventory")renderInv()}
+  const u=DB.get().users[me];if(!u)return;
+  (u.owned||[]).forEach(i=>owned.add(i));Object.assign(gifts,u.gifts||{});
+  syncAll();if(sec==="inventory")renderInv();
   if(u.credits!==credits)setCredits(u.credits);
 });
+
+/* ---- receiving gifts ---- */
+const BOX=`<svg viewBox="0 0 120 120"><rect x="16" y="52" width="88" height="58" rx="10" fill="#e5199b"/><rect x="54" y="52" width="12" height="58" fill="#ff9be0"/><g class="lid"><rect x="10" y="36" width="100" height="22" rx="8" fill="#ff4fc3"/><rect x="54" y="36" width="12" height="22" fill="#ffd1f0"/><path d="M60 36c-14-18-34-8-22 0M60 36c14-18 34-8 22 0" fill="none" stroke="#ffd1f0" stroke-width="5" stroke-linecap="round"/></g></svg>`;
+async function loadGifts(){
+  if(!myUid)return;
+  const {data,error}=await sb.rpc("my_pending_gifts");
+  if(error){console.error(error);return}
+  giftQ=data||[];
+  if(giftQ.length&&!opening&&Date.now()>rSnooze&&!$("rov").classList.contains("show"))showGift();
+}
+function showGift(){
+  const g=giftQ[0];if(!g)return;
+  $("rm").innerHTML=`<div class="gmb rcv"><div class="gbox" id="gbox">${BOX}</div><h3>A gift from ${esc(g.from_username)}</h3><p class="note">${g.skus.length} item${g.skus.length===1?"":"s"} inside. Hold the button to open it.</p><div class="row" style="gap:10px;justify-content:center"><button class="btn" id="rlater" type="button">Later</button>${HOLD("open","Hold to open")}</div></div>`;
+  $("rov").classList.add("show");
+}
+async function openGiftBox(b){
+  const g=giftQ[0],ht=b.querySelector(".ht");opening=true;
+  b.classList.remove("holding");b.classList.add("done");ht.textContent="Opening…";burst(b);$("gbox").classList.add("shaky");
+  try{
+    const {data,error}=await sb.rpc("open_gift",{p_id:g.id});if(error)throw error;
+    const ids=(data||[]).map(x=>S2I[x]).filter(i=>i!==undefined);
+    ids.forEach(i=>{owned.add(i);added.delete(i);gifts[i]=g.from_username});
+    save();syncAll();if(sec==="inventory")renderInv();if(sec==="cart")renderCart();
+    setTimeout(()=>reveal(ids),800);
+  }catch(e){opening=false;b.classList.remove("done");ht.textContent="Hold to open";$("gbox").classList.remove("shaky");toast(e.message||"Could not open the gift")}
+}
+function reveal(ids){
+  const cards=ids.map((i,k)=>{const p=ALL[i];return `<div class="rcard" style="animation-delay:${k*350}ms"><div class="rart">${GEM}</div><b>${esc(p.name)}</b><span class="note">by ${esc(p.by)}</span></div>`}).join("");
+  $("rm").querySelector(".rcv").innerHTML=`<div class="gbox open">${BOX}</div><h3>You got ${ids.length} item${ids.length===1?"":"s"}!</h3><div class="rv">${cards}</div><p class="note" id="rn">Adding to your inventory…</p>`;
+  const wait=ids.length*350+1800;
+  setTimeout(()=>{$("rm").querySelectorAll(".rcard").forEach(c=>c.classList.add("fly"));$("rn").textContent="Added to your inventory ✓"},wait);
+  setTimeout(()=>{$("rov").classList.remove("show");opening=false;giftQ.shift();toast("Gift added to your inventory");setTimeout(loadGifts,700)},wait+1100);
+}
 
 /* ---- gifting ---- */
 function openGift(){
   if(!friends.length){toast("Add a friend first");openFriends("add");return}
-  giftTo=null;const t=total(),d=DB.get();
-  $("gm").innerHTML=`<div class="gmb"><h3>Gift to a friend</h3><p class="note">Choose who gets everything in your cart. You spend ${t.toLocaleString()} credits and get ${Math.floor(t*.1).toLocaleString()} back (10%).</p><div id="gl">${friends.filter(f=>d.users[f]).map(f=>`<div class="frow" data-pick="${f}"><span class="fav">${d.users[f].name[0].toUpperCase()}</span><span>${d.users[f].name}</span></div>`).join("")}</div><div class="err" id="gn"></div><div class="row" style="gap:10px;justify-content:flex-end"><button class="btn" id="gc" type="button">Cancel</button>${HOLD("gift","Hold to gift",1)}</div></div>`;
+  giftTo=null;giftName="";const t=total();
+  $("gm").innerHTML=`<div class="gmb"><h3>Gift to a friend</h3><p class="note">Choose who gets everything in your cart. You spend ${t.toLocaleString()} credits and get ${Math.floor(t*.1).toLocaleString()} back (10%).</p><div id="gl">${friends.map(f=>`<div class="frow" data-pick="${f.id}" data-name="${esc(f.username)}"><span class="fav">${esc(f.username[0].toUpperCase())}</span><span>${esc(f.username)}</span></div>`).join("")}</div><div class="err" id="gn"></div><div class="row" style="gap:10px;justify-content:flex-end"><button class="btn" id="gc" type="button">Cancel</button>${HOLD("gift","Hold to gift",1)}</div></div>`;
   $("gov").classList.add("show");
 }
 const closeGift=()=>$("gov").classList.remove("show");
-function pick(f){
-  giftTo=f;qa("#gl .frow").forEach(r=>r.classList.toggle("sel",r.dataset.pick===f));
-  const u=DB.get().users[f],dup=[...added].filter(i=>(u.owned||[]).includes(i)).map(i=>ALL[i].name);
-  $("gn").textContent=dup.length?`${u.name} already owns ${dup.join(", ")}.`:"";
-  $("gm").querySelector(".hold").disabled=!!dup.length;
-}
+function pick(el){giftTo=el.dataset.pick;giftName=el.dataset.name;qa("#gl .frow").forEach(r=>r.classList.toggle("sel",r===el));$("gn").textContent="";$("gm").querySelector(".hold").disabled=false}
 
 /* ---- hold to buy / gift ---- */
 let hT=null,holdEl=null;
 const burst=el=>{for(let i=0;i<14;i++){const s=document.createElement("i");s.className="spark";const a=i/14*Math.PI*2,d=70+Math.random()*60;s.style.setProperty("--x",Math.cos(a)*d+"px");s.style.setProperty("--y",Math.sin(a)*d+"px");el.appendChild(s)}};
 const purchase=b=>{
-  const ht=b.querySelector(".ht"),gift=b.dataset.mode==="gift";
+  const ht=b.querySelector(".ht"),gift=b.dataset.mode==="gift",txt=ht.textContent,to=giftTo,name=giftName;
   b.classList.remove("holding");b.classList.add("done");ht.textContent=gift?"Gifting…":"Purchasing…";burst(b);
-  setTimeout(()=>{
-    const t=total(),ids=[...added],to=giftTo;
-    if(gift){DB.mut(d=>{const r=d.users[to];r.owned=r.owned||[];r.gifts=r.gifts||{};ids.forEach(i=>{if(!r.owned.includes(i))r.owned.push(i);r.gifts[i]=me})});setCredits(credits-t);const back=Math.floor(t*.1);setTimeout(()=>{setCredits(credits+back);toast(`Gift sent to ${uname(to)} · +${back.toLocaleString()} credits back`)},1100)}
-    else{setCredits(credits-t);ids.forEach(i=>owned.add(i))}
+  setTimeout(async()=>{
+    const t=total(),ids=[...added];
+    if(gift){
+      const {error}=await sb.rpc("send_gift",{p_to:to,p_skus:ids.map(i=>ALL[i].sku)});
+      if(error){b.classList.remove("done");ht.textContent=txt;if($("gn"))$("gn").textContent=error.message;toast(error.message);return}
+      setCredits(credits-t);const back=Math.floor(t*.1);setTimeout(()=>{setCredits(credits+back);toast(`Gift sent to ${name} · +${back.toLocaleString()} credits back`)},1100)
+    }else{setCredits(credits-t);ids.forEach(i=>owned.add(i))}
     added.clear();save();syncAll();ht.textContent=gift?"Gifted ✓":"Purchased ✓";
     setTimeout(()=>{if(gift)closeGift();$("lpage").classList.add("out");setTimeout(()=>{$("lpage").classList.remove("out");renderCart()},800);if(!gift)toast("Purchased. Find it in your inventory.")},1100);
   },900);
 };
-const startHold=b=>{if(hT||b.disabled||!added.size||b.classList.contains("done"))return;if(total()>credits){lack(b);return}holdEl=b;b.classList.add("holding");hT=setTimeout(()=>{hT=null;purchase(b)},1000)};
+const startHold=b=>{if(hT||b.disabled||b.classList.contains("done"))return;const m=b.dataset.mode;if(m!=="open"){if(!added.size)return;if(total()>credits){lack(b);return}}holdEl=b;b.classList.add("holding");hT=setTimeout(()=>{hT=null;m==="open"?openGiftBox(b):purchase(b)},1000)};
 const stopHold=()=>{if(hT){clearTimeout(hT);hT=null}if(holdEl&&!holdEl.classList.contains("done"))holdEl.classList.remove("holding");holdEl=null};
 document.addEventListener("pointerdown",e=>{const h=e.target.closest(".hold");if(h)startHold(h)});
 ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,stopHold));
@@ -873,12 +928,13 @@ document.addEventListener("click",e=>{
   if(x=c("[data-tab]")){location.hash=x.dataset.tab;return}
   if(x=c("[data-cat]")){cat=x.dataset.cat;chips();render();return}
   if(c("#gb")){openGift();return}
-  if(x=c("[data-pick]")){pick(x.dataset.pick);return}
+  if(x=c("[data-pick]")){pick(x);return}
+  if(c("#rlater")){$("rov").classList.remove("show");rSnooze=Date.now()+120000;toast("OK, I'll remind you in a couple of minutes");return}
   if(t.id==="gov"||t.id==="gc"){closeGift();return}
   if(c("#fr")){openFriends();return}
   if(c("#fs")||c("#fclose")){closeFriends();return}
   if(x=c("#ft button")){ftab=x.dataset.t;tabShell();return}
-  if(x=c("[data-addf]")){addF(x.dataset.addf);return}
+  if(x=c("[data-addf]")){addF(x.dataset.addf,x);return}
   if(x=c("[data-unf]")){unF(x.dataset.unf);return}
   if(c("#lo")){logout();return}
   if(x=c("#am button")){amode=x.dataset.m;qa("#am button").forEach(b=>b.classList.toggle("on",b===x));$("am").style.setProperty("--i",amode==="in"?0:1);$("ae").textContent="";updateAuthFields();return}
@@ -886,10 +942,14 @@ document.addEventListener("click",e=>{
   if(x=c(".card[data-id]"))openM(+x.dataset.id);
 });
 $("af").addEventListener("submit",async e=>{
-  e.preventDefault();$("as").disabled=true;$("ae").textContent="";
+  e.preventDefault();
+  /* exactly one request per submit: ignore double clicks, Enter + click and repeats */
+  if(authBusy||Date.now()-lastAuth<800)return;
+  authBusy=true;lastAuth=Date.now();
+  const fields=qa("#af input,#af button");fields.forEach(x=>x.disabled=true);$("ae").textContent="";
   try{$("ae").textContent=await authGo(amode,$("au").value,$("ap").value,$("an").value)}
   catch(err){$("ae").textContent=err.message||"Something went wrong."}
-  $("as").disabled=false;
+  fields.forEach(x=>x.disabled=false);authBusy=false;
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("ov").classList.remove("show");dd.classList.remove("open");closeFriends();closeGift()}});
 $("q").addEventListener("input",render);
@@ -946,11 +1006,11 @@ addEventListener("hashchange",()=>{if(me)setView(location.hash.slice(1))});
 updateAuthFields();
 (async()=>{
   const {data:{session},error}=await sb.auth.getSession();
-  if(error){console.error(error);H.classList.remove("in");showAuth();return;}
+  if(error){console.error(error);H.classList.remove("in","ld");showAuth();return}
   if(session?.user){
     try{await enterFromAuth(session.user)}
-    catch(err){console.error(err);H.classList.remove("in");showAuth();$("ae").textContent=err.message||"Could not load your profile."}
-  }else{H.classList.remove("in");showAuth()}
+    catch(err){console.error(err);H.classList.remove("in","ld");showAuth();$("ae").textContent=err.message||"Could not load your profile."}
+  }else{H.classList.remove("in","ld");showAuth()}
 })();
 </script>
 </body>
