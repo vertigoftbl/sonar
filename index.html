@@ -665,7 +665,7 @@ const today=()=>new Date().toISOString().slice(0,10),key=s=>s.trim().toLowerCase
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2800)};
 
 /* ---- account authentication: Supabase ---- */
-let myUid=null,liveChannel=null,pollT=null,friendPage=0,friendTotal=0,authBusy=false,lastAuth=0,giftName="",giftQ=[],opening=false,rSnooze=0;
+let myUid=null,liveChannel=null,pollT=null,friendPage=0,friendTotal=0,authBusy=false,lastAuth=0,giftName="",giftQ=[],opening=false,rSnooze=0,lastGiftError="";
 const FRIENDS_PER_PAGE=10;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -835,9 +835,18 @@ function subscribeLive(){
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"profiles"},()=>{if(H.classList.contains("fo")&&ftab==="add")searchProfiles()})
     .on("postgres_changes",{event:"*",schema:"public",table:"friendships",filter:`user_id=eq.${myUid}`},()=>loadFriends())
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"gifts",filter:`to_user=eq.${myUid}`},()=>loadGifts())
-    .subscribe();
+    .subscribe((status,error)=>{
+      console.log("[Sonar] Realtime status:",status,error||"");
+      if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+        console.warn("[Sonar] Realtime unavailable; gift polling remains enabled.");
+      }
+    });
   clearInterval(pollT);
-  pollT=setInterval(()=>{if(document.hidden||!myUid)return;loadFriends();loadGifts()},8000);
+  pollT=setInterval(()=>{
+    if(document.hidden||!myUid)return;
+    loadFriends();
+    loadGifts();
+  },8000);
 }
 /* other tabs of the same account share the shop data stored in this browser */
 addEventListener("storage",e=>{
@@ -852,33 +861,106 @@ addEventListener("storage",e=>{
 const BOX=`<svg viewBox="0 0 120 120"><rect x="16" y="52" width="88" height="58" rx="10" fill="#e5199b"/><rect x="54" y="52" width="12" height="58" fill="#ff9be0"/><g class="lid"><rect x="10" y="36" width="100" height="22" rx="8" fill="#ff4fc3"/><rect x="54" y="36" width="12" height="22" fill="#ffd1f0"/><path d="M60 36c-14-18-34-8-22 0M60 36c14-18 34-8 22 0" fill="none" stroke="#ffd1f0" stroke-width="5" stroke-linecap="round"/></g></svg>`;
 async function loadGifts(){
   if(!myUid)return;
-  const {data,error}=await sb.rpc("my_pending_gifts");
-  if(error){console.error(error);return}
-  giftQ=data||[];
-  if(giftQ.length&&!opening&&Date.now()>rSnooze&&!$("rov").classList.contains("show"))showGift();
+  try{
+    const {data,error}=await sb.rpc("my_pending_gifts");
+    if(error)throw error;
+
+    lastGiftError="";
+    giftQ=Array.isArray(data)?data:[];
+    console.log("[Sonar] Pending gifts:",giftQ.length,giftQ);
+
+    if(giftQ.length&&!opening&&Date.now()>rSnooze&&!$("rov").classList.contains("show")){
+      showGift();
+    }
+  }catch(error){
+    const message=error?.message||String(error);
+    console.error("[Sonar] Could not load pending gifts:",error);
+    if(message!==lastGiftError){
+      lastGiftError=message;
+      toast("Could not load gifts: "+message);
+    }
+  }
 }
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&myUid){
+    loadFriends();
+    loadGifts();
+  }
+});
 function showGift(){
   const g=giftQ[0];if(!g)return;
   $("rm").innerHTML=`<div class="gmb rcv"><div class="gbox" id="gbox">${BOX}</div><h3>A gift from ${esc(g.from_username)}</h3><p class="note">${g.skus.length} item${g.skus.length===1?"":"s"} inside. Hold the button to open it.</p><div class="row" style="gap:10px;justify-content:center"><button class="btn" id="rlater" type="button">Later</button>${HOLD("open","Hold to open")}</div></div>`;
   $("rov").classList.add("show");
 }
 async function openGiftBox(b){
-  const g=giftQ[0],ht=b.querySelector(".ht");opening=true;
-  b.classList.remove("holding");b.classList.add("done");ht.textContent="Opening…";burst(b);$("gbox").classList.add("shaky");
+  const g=giftQ[0],ht=b.querySelector(".ht");
+  if(!g){opening=false;toast("There is no pending gift to open.");return}
+  opening=true;
+  b.classList.remove("holding");b.classList.add("done");ht.textContent="Opening…";
+  burst(b);
+  $("gbox").classList.add("shaky");
   try{
-    const {data,error}=await sb.rpc("open_gift",{p_id:g.id});if(error)throw error;
-    const ids=(data||[]).map(x=>S2I[x]).filter(i=>i!==undefined);
-    ids.forEach(i=>{owned.add(i);added.delete(i);gifts[i]=g.from_username});
-    save();syncAll();if(sec==="inventory")renderInv();if(sec==="cart")renderCart();
-    setTimeout(()=>reveal(ids),800);
-  }catch(e){opening=false;b.classList.remove("done");ht.textContent="Hold to open";$("gbox").classList.remove("shaky");toast(e.message||"Could not open the gift")}
+    const {data,error}=await sb.rpc("open_gift",{p_id:g.id});
+    if(error)throw error;
+
+    const skus=Array.isArray(data)?data:[];
+    const unknown=skus.filter(s=>S2I[s]===undefined);
+    const ids=skus.map(s=>S2I[s]).filter(i=>i!==undefined);
+
+    ids.forEach(i=>{
+      owned.add(i);
+      added.delete(i);
+      gifts[i]=g.from_username;
+    });
+
+    save();
+    syncAll();
+    if(sec==="inventory")renderInv();
+    if(sec==="cart")renderCart();
+
+    if(unknown.length){
+      console.error("[Sonar] Gift contained SKU(s) not found in this version of the catalogue:",unknown);
+    }
+    setTimeout(()=>reveal(ids,unknown),800);
+  }catch(e){
+    console.error("[Sonar] Gift opening failed:",e);
+    opening=false;
+    b.classList.remove("done");
+    ht.textContent="Hold to open";
+    $("gbox").classList.remove("shaky");
+    toast("Could not open gift: "+(e.message||"Unknown error"));
+  }
 }
-function reveal(ids){
-  const cards=ids.map((i,k)=>{const p=ALL[i];return `<div class="rcard" style="animation-delay:${k*350}ms"><div class="rart">${GEM}</div><b>${esc(p.name)}</b><span class="note">by ${esc(p.by)}</span></div>`}).join("");
-  $("rm").querySelector(".rcv").innerHTML=`<div class="gbox open">${BOX}</div><h3>You got ${ids.length} item${ids.length===1?"":"s"}!</h3><div class="rv">${cards}</div><p class="note" id="rn">Adding to your inventory…</p>`;
+function reveal(ids,unknown=[]){
+  const cards=ids.map((i,k)=>{
+    const p=ALL[i];
+    if(!p)return "";
+    return `<div class="rcard" style="animation-delay:${k*350}ms"><div class="rart">${GEM}</div><b>${esc(p.name)}</b><span class="note">by ${esc(p.by)}</span></div>`;
+  }).join("");
+  const heading=ids.length
+    ? `You got ${ids.length} item${ids.length===1?"":"s"}!`
+    : "Gift opened";
+  const message=unknown.length
+    ? `${unknown.length} item SKU(s) were not recognised by this catalogue version. Check that both users are on the same updated site.`
+    : ids.length
+      ? "Adding to your inventory…"
+      : "This gift contained no recognised items.";
+  $("rm").querySelector(".rcv").innerHTML=`<div class="gbox open">${BOX}</div><h3>${heading}</h3><div class="rv">${cards}</div><p class="note" id="rn">${esc(message)}</p>`;
   const wait=ids.length*350+1800;
-  setTimeout(()=>{$("rm").querySelectorAll(".rcard").forEach(c=>c.classList.add("fly"));$("rn").textContent="Added to your inventory ✓"},wait);
-  setTimeout(()=>{$("rov").classList.remove("show");opening=false;giftQ.shift();toast("Gift added to your inventory");setTimeout(loadGifts,700)},wait+1100);
+  if(ids.length){
+    setTimeout(()=>{
+      $("rm").querySelectorAll(".rcard").forEach(c=>c.classList.add("fly"));
+      const note=$("rn");
+      if(note&&!unknown.length)note.textContent="Added to your inventory ✓";
+    },wait);
+  }
+  setTimeout(()=>{
+    $("rov").classList.remove("show");
+    opening=false;
+    giftQ.shift();
+    toast(unknown.length?"Gift opened, but some items were not recognised.":"Gift added to your inventory");
+    setTimeout(loadGifts,700);
+  },wait+1100);
 }
 
 /* ---- gifting ---- */
