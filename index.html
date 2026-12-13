@@ -186,7 +186,7 @@ a.card{display:block;color:inherit;text-decoration:none}
 </style>
 </head>
 <body>
-<script>try{if(sessionStorage.getItem("sonar.user"))document.documentElement.classList.add("in")}catch(e){}</script>
+
 <div class="wrap">
 <header>
   <div class="brand"><div class="logo"></div><h1>SONAR</h1></div>
@@ -219,10 +219,17 @@ a.card{display:block;color:inherit;text-decoration:none}
 <div class="toast" id="toast"></div>
 <div id="auth"><canvas id="fx"></canvas><div class="acard"><div class="alogo"><div class="logo"></div><h1>SONAR</h1></div>
 <form id="af" autocomplete="on"><div class="seg" id="am"><button type="button" class="on" data-m="in">Log in</button><button type="button" data-m="up">Sign up</button></div>
-<input class="search" id="au" placeholder="Username" autocomplete="username" autocapitalize="off" spellcheck="false">
-<input class="search" id="ap" type="password" placeholder="Password" autocomplete="current-password">
+<input class="search" id="au" type="email" placeholder="Email address" autocomplete="email" required>
+<input class="search" id="an" placeholder="Username (3–16 characters)" autocomplete="username" autocapitalize="off" spellcheck="false" hidden>
+<input class="search" id="ap" type="password" placeholder="Password (minimum 8 characters)" autocomplete="current-password" required>
 <div class="err" id="ae"></div><button class="btn pri big" id="as" type="submit">Log in</button></form></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* Supabase connection */
+const SUPABASE_URL = "https://parczxrmgupxfsftfhnd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Jls1bQ-4HRSyiDLkejABOg_f4GtWn16";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
 /* =====================================================================
    EDIT YOUR STORE HERE
    Every product is its own block with labelled fields. Change anything
@@ -639,30 +646,76 @@ let me=null,cat="All",sec="plugins",sortv="featured",credits=0,added=new Set(),o
 const today=()=>new Date().toISOString().slice(0,10),key=s=>s.trim().toLowerCase();
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2800)};
 
-/* ---- accounts: kept in this browser's localStorage (see note in the reply) ---- */
+/* ---- account authentication: Supabase ---- */
+let myUid = null;
+let profileChannel = null;
+let friendPage = 0;
+let friendTotal = 0;
+const FRIENDS_PER_PAGE = 10;
+
+/* The local DB is retained temporarily for the existing shop/cart/inventory UI.
+   Authentication and public usernames are now handled by Supabase. */
 const DB={get(){try{return JSON.parse(localStorage.getItem("sonar.db"))||{users:{}}}catch(e){return{users:{}}}},
   mut(f){const d=DB.get();f(d);try{localStorage.setItem("sonar.db",JSON.stringify(d))}catch(e){}return d}};
 const uname=k=>(DB.get().users[k]||{}).name||k;
 const save=()=>{if(me)DB.mut(d=>{const u=d.users[me];if(!u)return;u.credits=credits;u.added=[...added];u.owned=[...new Set([...(u.owned||[]),...owned])];u.gifts=Object.assign(u.gifts||{},gifts);u.claims=claims})};
-const hash=async s=>{try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(const c of s)h=(h*33)^c.charCodeAt(0);return"x"+(h>>>0).toString(16)}};
-async function authGo(mode,name,pw){
-  const k=key(name);
-  if(!/^[a-z0-9_.-]{3,16}$/.test(k))return"Usernames are 3 to 16 letters, numbers, . _ or -";
-  if(pw.length<4)return"Passwords need at least 4 characters";
-  const h=await hash(k+":"+pw),d=DB.get();
-  if(mode==="up"){if(d.users[k])return"That username is taken";DB.mut(x=>{x.users[k]={name:name.trim(),pass:h,credits:0,added:[],owned:[],gifts:{},friends:[],claims:{}}})}
-  else if(!d.users[k]||d.users[k].pass!==h)return"Wrong username or password";
-  try{sessionStorage.setItem("sonar.user",k)}catch(e){}
-  enter(k);return"";
+
+async function authGo(mode,email,pw,username){
+  email=email.trim().toLowerCase();
+  if(!email)return "Enter your email address.";
+  if(pw.length<8)return "Password must be at least 8 characters.";
+  if(mode==="up"){
+    const k=key(username||"");
+    if(!/^[a-z0-9_.-]{3,16}$/.test(k))return "Usernames must be 3–16 characters: letters, numbers, . _ or -.";
+    const {data,error}=await sb.auth.signUp({
+      email,password:pw,
+      options:{data:{username:k}}
+    });
+    if(error)return error.message;
+    if(data.session){
+      try{await enterFromAuth(data.user)}catch(e){return "Account created, but profile setup failed: "+e.message}
+      return "";
+    }
+    return "Account created. Check your email to confirm it, then log in.";
+  }
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
+  if(error)return "Login failed: "+error.message;
+  try{await enterFromAuth(data.user)}catch(e){return "Signed in, but profile setup failed: "+e.message}
+  return "";
 }
+
+async function enterFromAuth(user){
+  const {data:profile,error}=await sb.from("profiles").select("id, username").eq("id",user.id).single();
+  if(error)throw error;
+  if(!profile?.username)throw new Error("No username profile was found. Check that the profiles table trigger from Step 2 was created.");
+  myUid=user.id;
+  const k=profile.username;
+  DB.mut(d=>{d.users[k] ||= {name:k,credits:0,added:[],owned:[],gifts:{},friends:[],claims:{}};});
+  enter(k);
+  subscribeProfiles();
+}
+
 function enter(k){
   me=k;const u=DB.get().users[k];
   credits=u.credits||0;added=new Set(u.added||[]);owned=new Set(u.owned||[]);gifts=u.gifts||{};claims=u.claims||{};friends=u.friends||[];
   $("cc").textContent=credits;$("fc").textContent=friends.length;$("who").textContent=u.name;
   buildCredits();H.classList.add("in");fxOn=false;syncAll();setView(location.hash.slice(1));
 }
-function logout(){try{sessionStorage.removeItem("sonar.user")}catch(e){}me=null;closeFriends();closeGift();H.classList.remove("in");showAuth()}
-function showAuth(){$("au").value=$("ap").value="";$("ae").textContent="";startFx()}
+async function logout(){
+  try{await sb.auth.signOut()}catch(e){console.error(e)}
+  if(profileChannel){await sb.removeChannel(profileChannel);profileChannel=null;}
+  myUid=null;me=null;closeFriends();closeGift();H.classList.remove("in");showAuth();
+}
+function showAuth(){$("au").value=$("ap").value=$("an").value="";$("ae").textContent="";updateAuthFields();startFx()}
+function updateAuthFields(){
+  const signup=amode==="up";
+  $("an").hidden=!signup;
+  $("an").required=signup;
+  $("au").autocomplete="email";
+  $("ap").autocomplete=signup?"new-password":"current-password";
+  $("ap").placeholder=signup?"Password (minimum 8 characters)":"Password";
+  $("as").textContent=signup?"Create account":"Log in";
+}
 
 /* ---- lightning + particles for the login page ---- */
 let fxOn=false;
@@ -713,27 +766,55 @@ $("fr").innerHTML='Friends <b id="fc">0</b>';
 const setCredits=n=>{const from=credits,t0=performance.now();credits=n;save();const cr=$("cr");cr.classList.add("pop");setTimeout(()=>cr.classList.remove("pop"),700);const step=t=>{const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);$("cc").textContent=Math.round(from+(n-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 const lack=b=>{const x=b.querySelector(".ht")||b,t=x.textContent;x.textContent="Not enough credits";b.classList.add("shake");$("cr").classList.add("shake");setTimeout(()=>{x.textContent=t;b.classList.remove("shake");$("cr").classList.remove("shake")},1400)};
 
-/* ---- friends drawer ---- */
-const frow=(d,k,btn)=>`<div class="frow"><span class="fav">${d.users[k].name[0].toUpperCase()}</span><span>${d.users[k].name}</span>${btn}</div>`;
+/* ---- friends drawer and live Supabase username search ---- */
+const frow=(d,k,btn)=>`<div class="frow"><span class="fav">${(d.users[k].name||k)[0].toUpperCase()}</span><span>${d.users[k].name||k}</span>${btn}</div>`;
+async function searchProfiles(){
+  const box=$("fres");if(!box||!myUid)return;
+  const q=$("fq").value.trim();
+  if(!q){box.innerHTML='<div class="note">Type a username to search.</div>';$("fpage").textContent="Page 1 of 1";$("fprev").disabled=true;$("fnext").disabled=true;return;}
+  box.innerHTML='<div class="note">Searching…</div>';
+  const from=friendPage*FRIENDS_PER_PAGE,to=from+FRIENDS_PER_PAGE-1;
+  const {data,count,error}=await sb.from("profiles")
+    .select("id, username",{count:"exact"})
+    .ilike("username",`%${q}%`)
+    .neq("id",myUid)
+    .order("username",{ascending:true})
+    .range(from,to);
+  if(error){box.innerHTML=`<div class="note">Search failed: ${error.message}</div>`;return;}
+  friendTotal=count||0;
+  box.innerHTML=data?.length?data.map(u=>`<div class="frow"><span class="fav">${u.username[0].toUpperCase()}</span><span>${u.username}</span><span class="note">User</span></div>`).join(""):'<div class="note">No users found.</div>';
+  const pages=Math.max(1,Math.ceil(friendTotal/FRIENDS_PER_PAGE));
+  $("fpage").textContent=`Page ${Math.min(friendPage+1,pages)} of ${pages} · ${friendTotal} users`;
+  $("fprev").disabled=friendPage===0;
+  $("fnext").disabled=friendPage>=pages-1;
+}
 function fill(){
-  const d=DB.get(),b=ftab==="list"?$("fb"):$("fres");if(!b)return;
-  if(ftab==="list"){b.innerHTML=friends.length?friends.filter(f=>d.users[f]).map(f=>frow(d,f,`<button class="btn" data-unf="${f}">Remove</button>`)).join(""):`<div class="note">No friends yet. Open “Add friends” to find people.</div>`;return}
-  const q=key($("fq").value);
-  if(!q){b.innerHTML=`<div class="note">Type a username to search.</div>`;return}
-  const r=Object.keys(d.users).filter(k=>k!==me&&k.includes(q)).slice(0,30);
-  b.innerHTML=r.length?r.map(k=>frow(d,k,friends.includes(k)?`<span class="note">Friends ✓</span>`:`<button class="btn pri" data-addf="${k}">Add</button>`)).join(""):`<div class="note">No users found.</div>`;
+  if(ftab==="add"){searchProfiles();return;}
+  const d=DB.get(),b=$("fb");if(!b)return;
+  b.innerHTML=friends.length?friends.filter(f=>d.users[f]).map(f=>frow(d,f,`<button class="btn" data-unf="${f}">Remove</button>`)).join(""):`<div class="note">No friends yet. Open “Add friends” to find people.</div>`;
 }
 function tabShell(){
   qa("#ft button").forEach(b=>b.classList.toggle("on",b.dataset.t===ftab));$("ft").style.setProperty("--i",ftab==="list"?0:1);
-  $("fb").innerHTML=ftab==="list"?"":`<input class="search" id="fq" placeholder="Search usernames…" autocomplete="off" autocapitalize="off"><div id="fres"></div>`;
-  if(ftab==="add")$("fq").oninput=fill;
+  if(ftab==="list"){$("fb").innerHTML="";fill();return;}
+  friendPage=0;
+  $("fb").innerHTML=`<input class="search" id="fq" placeholder="Search usernames…" autocomplete="off" autocapitalize="off"><div id="fres"></div><div class="acts" style="justify-content:center;margin-top:12px"><button class="btn" id="fprev" type="button" disabled>←</button><span id="fpage" class="note">Page 1 of 1</span><button class="btn" id="fnext" type="button" disabled>→</button></div>`;
+  $("fq").oninput=()=>{friendPage=0;searchProfiles()};
+  $("fprev").onclick=()=>{if(friendPage>0){friendPage--;searchProfiles()}};
+  $("fnext").onclick=()=>{const pages=Math.max(1,Math.ceil(friendTotal/FRIENDS_PER_PAGE));if(friendPage+1<pages){friendPage++;searchProfiles()}};
   fill();
 }
 const openFriends=t=>{if(t)ftab=t;tabShell();H.classList.add("fo")},closeFriends=()=>H.classList.remove("fo");
-function refF(){friends=(DB.get().users[me]||{}).friends||[];$("fc").textContent=friends.length;if(H.classList.contains("fo"))fill()}
+function refF(){friends=(DB.get().users[me]||{}).friends||[];$("fc").textContent=friends.length;if(H.classList.contains("fo")&&ftab==="list")fill()}
 const addF=f=>{DB.mut(d=>{const a=d.users[me],b=d.users[f];if(!b)return;a.friends=a.friends||[];b.friends=b.friends||[];if(!a.friends.includes(f))a.friends.push(f);if(!b.friends.includes(me))b.friends.push(me)});refF()};
 const unF=f=>{DB.mut(d=>{const a=d.users[me],b=d.users[f];a.friends=(a.friends||[]).filter(x=>x!==f);if(b)b.friends=(b.friends||[]).filter(x=>x!==me)});refF()};
-/* a change made in another tab (a new sign-up, a gift, a new friend) shows up here straight away */
+function subscribeProfiles(){
+  if(profileChannel)sb.removeChannel(profileChannel);
+  profileChannel=sb.channel("sonar-live-profiles")
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"profiles"},()=>{
+      if(H.classList.contains("fo")&&ftab==="add")searchProfiles();
+    }).subscribe();
+}
+/* Local-only shop data sync between tabs (not cross-user/cloud sync). */
 addEventListener("storage",e=>{
   if(e.key!=="sonar.db"||!me)return;
   const u=DB.get().users[me];if(!u){logout();return}
@@ -800,11 +881,16 @@ document.addEventListener("click",e=>{
   if(x=c("[data-addf]")){addF(x.dataset.addf);return}
   if(x=c("[data-unf]")){unF(x.dataset.unf);return}
   if(c("#lo")){logout();return}
-  if(x=c("#am button")){amode=x.dataset.m;qa("#am button").forEach(b=>b.classList.toggle("on",b===x));$("am").style.setProperty("--i",amode==="in"?0:1);$("as").textContent=amode==="in"?"Log in":"Create account";$("ae").textContent="";return}
+  if(x=c("#am button")){amode=x.dataset.m;qa("#am button").forEach(b=>b.classList.toggle("on",b===x));$("am").style.setProperty("--i",amode==="in"?0:1);$("ae").textContent="";updateAuthFields();return}
   if(t.id==="cl"||t.id==="ov"){$("ov").classList.remove("show");return}
   if(x=c(".card[data-id]"))openM(+x.dataset.id);
 });
-$("af").addEventListener("submit",async e=>{e.preventDefault();$("as").disabled=true;$("ae").textContent=await authGo(amode,$("au").value,$("ap").value);$("as").disabled=false});
+$("af").addEventListener("submit",async e=>{
+  e.preventDefault();$("as").disabled=true;$("ae").textContent="";
+  try{$("ae").textContent=await authGo(amode,$("au").value,$("ap").value,$("an").value)}
+  catch(err){$("ae").textContent=err.message||"Something went wrong."}
+  $("as").disabled=false;
+});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("ov").classList.remove("show");dd.classList.remove("open");closeFriends();closeGift()}});
 $("q").addEventListener("input",render);
 const dd=$("dd"),hl=dd.querySelector(".hl"),opts=qa("#dd .opt");
@@ -857,8 +943,15 @@ function setView(v){
   replay("hero","bar","chips");
 }
 addEventListener("hashchange",()=>{if(me)setView(location.hash.slice(1))});
-let su=null;try{su=sessionStorage.getItem("sonar.user")}catch(e){}
-if(su&&DB.get().users[su])enter(su);else{H.classList.remove("in");showAuth()}
+updateAuthFields();
+(async()=>{
+  const {data:{session},error}=await sb.auth.getSession();
+  if(error){console.error(error);H.classList.remove("in");showAuth();return;}
+  if(session?.user){
+    try{await enterFromAuth(session.user)}
+    catch(err){console.error(err);H.classList.remove("in");showAuth();$("ae").textContent=err.message||"Could not load your profile."}
+  }else{H.classList.remove("in");showAuth()}
+})();
 </script>
 </body>
 </html>
